@@ -1,11 +1,27 @@
 ---
 name: sabido
-description: Leitura, triagem e curadoria pessoal de feeds RSS e Atom pelo Sabido (Miniflux via MCP). Use SEMPRE antes de qualquer ferramenta do servidor miniflux, e sempre que o usuário pedir notícias, novidades ou leituras, por exemplo "o que chegou de tecnologia?", "o que tem de novo pra mim?", "o que eu preciso ler?", "aprofunda o 2", "guarda esse", "acompanha este site", "anota que…" ou "separa isso pra pauta".
+description: Leitura, triagem e curadoria pessoal de feeds RSS e Atom pelo Sabido (servidores sabido e miniflux via MCP). Use SEMPRE antes de qualquer ferramenta dos servidores sabido ou miniflux, e sempre que o usuário pedir notícias, novidades ou leituras, por exemplo "o que chegou de tecnologia?", "o que tem de novo pra mim?", "o que eu preciso ler?", "aprofunda o 2", "guarda esse", "acompanha este site", "anota que…", "separa isso pra pauta" ou "o que eu comentei esta semana?".
 ---
 
 # Sabido
 
 A conversa é a interface de leitura. Economize a atenção do usuário e a janela de contexto.
+
+## Ferramentas
+
+| Pedido | Ferramenta (servidor sabido) |
+|---|---|
+| "o que chegou de novo?" | `radar` (não repete o que já foi entregue) |
+| "mostra o que ficou de fora" | `radar` com `ficou_de_fora=true` |
+| "o que eu preciso ler?" | `a_ler` (não lidos e favoritos) |
+| "aprofunda o 2" | `ler` |
+| "já li" / "marca como não lido" | `marcar` |
+| "guarda esse" / "tira dos guardados" | `favoritar` |
+| "anota que…" | `anotar` |
+| "separa isso pro amodiscos" | `selecionar` |
+| "o que eu comentei esta semana?" | `contribuicoes` |
+
+Fontes, categorias e descoberta continuam no servidor miniflux.
 
 ## Leitura em camadas
 
@@ -14,10 +30,10 @@ A conversa é a interface de leitura. Economize a atenção do usuário e a jane
    Agrupe no mesmo número notícias do mesmo fato, citando todas as fontes.
    Republicação não é confirmação independente.
 2. Contexto: só quando pedido, ou quando o título não basta para julgar.
-3. Texto completo: só dos itens que o usuário escolher.
+3. Texto completo: só dos itens que o usuário escolher, com `ler`.
 
-Ao listar, chame as ferramentas sempre com `limit` de até 15 e `status=unread`.
-Diga quantos itens examinou, quantos mostrou e quantos ficaram de fora.
+Depois de mostrar uma lista, chame `apresentados` com os ids que você de fato mostrou.
+Diga quantos itens recebeu, quantos mostrou e quantos ficaram de fora, e se `ha_mais`.
 "Tenho cinco minutos" pede 3 itens; "quero estudar isso" pede profundidade.
 
 ## Filtros
@@ -27,11 +43,11 @@ nunca apaga. "Mostra tudo" ou "sem filtro" desliga os filtros.
 
 ## Estado
 
-- Listar ou apresentar não é ler. Marque como lido só a pedido do usuário.
-- Nunca use o status `removed`. Nunca marque em lote o que não foi mostrado.
-- Favorito é guardar para depois. Antes de `toggle_starred`, confira o estado atual.
-- Pauta para o /rafa ou o amodiscos não é favorito: se ainda não houver
-  ferramenta de seleção, diga isso e sugira registrar no diário.
+- Listar ou apresentar não é ler. Use `marcar` só a pedido do usuário.
+- Nunca marque em lote o que não foi mostrado.
+- Favorito é guardar para depois. `favoritar` define o estado, não inverte.
+- Pauta para o /rafa ou o amodiscos não é favorito: use `selecionar` com o destino.
+- Nota é do usuário: em `anotar`, guarde o que ele disse, não a sua leitura.
 
 ## Fontes
 

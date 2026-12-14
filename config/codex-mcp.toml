@@ -1,6 +1,6 @@
-# Trecho de ~/.codex/config.toml pro SAB-002, gerado de
-# config/miniflux-mcp-tools.json (o gate confere). Lista de permitidas e de
-# bloqueadas: ferramenta nova numa versão futura do MCP fica de fora.
+# Trechos de ~/.codex/config.toml, gerados por scripts/gerar-config-clientes
+# (o gate confere). Lista de permitidas e de bloqueadas: ferramenta nova numa
+# versão futura fica de fora. Aplicados por scripts/ligar-core.
 [mcp_servers.miniflux]
 command = "/home/rafa/Documents/Vibecora/claude/sabido/scripts/mcp.sh"
 enabled_tools = [
@@ -16,13 +16,8 @@ enabled_tools = [
   "create_category",
   "update_category",
   "get_category_feeds",
-  "get_entries",
-  "get_category_entries",
-  "get_feed_entries",
   "get_entry",
   "fetch_original_content",
-  "update_entry_status",
-  "toggle_starred",
   "export",
   "get_me",
   "get_version",
@@ -37,8 +32,11 @@ disabled_tools = [
   "delete_user",
   "flush_history",
   "get_api_keys",
+  "get_category_entries",
   "get_category_entry",
   "get_enclosure",
+  "get_entries",
+  "get_feed_entries",
   "get_feed_entry",
   "get_feed_icon",
   "get_icon",
@@ -50,4 +48,20 @@ disabled_tools = [
   "mark_feed_as_read",
   "refresh_category",
   "save_entry",
+  "toggle_starred",
+  "update_entry_status",
+]
+
+[mcp_servers.sabido]
+command = "/home/rafa/Documents/Vibecora/claude/sabido/scripts/core.sh"
+enabled_tools = [
+  "radar",
+  "a_ler",
+  "apresentados",
+  "ler",
+  "marcar",
+  "favoritar",
+  "anotar",
+  "selecionar",
+  "contribuicoes",
 ]

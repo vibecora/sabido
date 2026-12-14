@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# SAB-005, parte medida do critério de pronto: banco sabido isolado, servidor
+# respondendo por stdio, clientes ligados e o tamanho da listagem compacta.
+# Só lê: usa a_ler e contribuicoes, que não registram nada. A outra parte
+# (radar duas vezes, nota cruzada, favoritar duas vezes) é feita na conversa.
+set -uo pipefail
+repo=$(cd "$(dirname "$0")/.." && pwd)
+dir="$HOME/.config/sabido"
+bun=$(command -v bun || echo "$HOME/.bun/bin/bun")
+falhas=0
+ok() { echo "OK    $1"; }
+falha() { echo "FALHA $1"; falhas=$((falhas + 1)); }
+
+[ "$(stat -c %a "$dir/core.env" 2>/dev/null)" = 600 ] && ok "core.env existe com permissão 600" || falha "core.env ausente ou com permissão aberta"
+
+(cd "$repo" && "$bun" -e '
+const env = Object.fromEntries((await Bun.file(process.env.HOME + "/.config/sabido/core.env").text())
+  .split("\n").filter(Boolean).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
+const url = new URL(env.SABIDO_DATABASE_URL);
+if (url.hostname !== "127.0.0.1" || url.port !== "15432") throw new Error("endereço fora de 127.0.0.1:15432");
+const sql = new Bun.SQL(url.toString());
+const [r] = await sql`select rolsuper, rolcreatedb, rolcreaterole from pg_roles where rolname = current_user`;
+if (r.rolsuper || r.rolcreatedb || r.rolcreaterole) throw new Error("usuário sabido com privilégio a mais");
+await sql.close();
+url.pathname = "/miniflux";
+const outro = new Bun.SQL(url.toString());
+let entrou = true;
+try { await outro`select 1`; } catch { entrou = false; }
+await outro.close().catch(() => {});
+if (entrou) throw new Error("usuário sabido conecta no banco do miniflux");
+' >/dev/null 2>&1) && ok "banco sabido em 127.0.0.1:15432, sem privilégio e sem acesso ao miniflux" || falha "banco sabido: endereço, privilégio ou isolamento errado"
+
+python3 -I - "$repo/scripts/core.sh" <<'PY' && ok "sabido-core responde por stdio com as 9 ferramentas" || falha "sabido-core não respondeu como esperado"
+import json, subprocess, sys, select, time
+p = subprocess.Popen([sys.argv[1]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+def envia(m): p.stdin.write(json.dumps(m) + "\n"); p.stdin.flush()
+def recebe(id_, prazo=60):
+    fim = time.time() + prazo
+    while time.time() < fim:
+        if select.select([p.stdout], [], [], 1)[0]:
+            linha = p.stdout.readline()
+            if not linha: break
+            m = json.loads(linha)
+            if m.get("id") == id_: return m
+    raise SystemExit("sem resposta: " + (p.stderr.read(400) if p.poll() is not None else ""))
+try:
+    envia({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "conferir-sab-005", "version": "0"}}})
+    recebe(1)
+    envia({"jsonrpc": "2.0", "method": "notifications/initialized"})
+    envia({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+    nomes = sorted(t["name"] for t in recebe(2)["result"]["tools"])
+    esperado = sorted(["a_ler", "anotar", "apresentados", "contribuicoes", "favoritar", "ler", "marcar", "radar", "selecionar"])
+    if nomes != esperado: print("    ferramentas:", nomes); sys.exit(1)
+    envia({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "a_ler", "arguments": {"limite": 15}}})
+    r = recebe(3)["result"]
+    if r.get("isError"): print("    a_ler:", r["content"][0]["text"][:200]); sys.exit(1)
+    texto = r["content"][0]["text"]
+    d = json.loads(texto)
+    b = len(texto.encode())
+    n = lambda x: f"{x:,}".replace(",", ".")
+    print(f"    a_ler com 15: {len(d['itens'])} itens, {n(b)} bytes, ~{n(b // 4)} tokens (get_entries com 15: 58.381 bytes)")
+    envia({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "contribuicoes", "arguments": {"limite": 5}}})
+    r = recebe(4)["result"]
+    if r.get("isError"): print("    contribuicoes:", r["content"][0]["text"][:200]); sys.exit(1)
+finally:
+    p.kill()
+PY
+
+if command -v claude >/dev/null; then cc=(claude); else cc=(npx -y @anthropic-ai/claude-code); fi
+"${cc[@]}" mcp get sabido 2>/dev/null | grep -qF "$repo/scripts/core.sh" \
+  && ok "Claude Code: servidor sabido registrado com scripts/core.sh" \
+  || falha "Claude Code: servidor sabido não registrado"
+
+python3 -I - "$HOME/.claude/settings.json" "$repo/config/claude-permissions.json" <<'PY' && ok "Claude Code: listagens e estado do miniflux negados" || falha "Claude Code: falta regra de bloqueio"
+import json, sys
+deny = set(json.load(open(sys.argv[1])).get("permissions", {}).get("deny", []))
+faltam = [r for r in json.load(open(sys.argv[2]))["permissions"]["deny"] if r not in deny]
+if faltam: print("    faltam:", faltam); sys.exit(1)
+PY
+
+python3 -I - "$HOME/.codex/config.toml" "$repo/config/codex-mcp.toml" <<'PY' && ok "Codex: miniflux restrito e sabido ligado, iguais à config" || falha "Codex: config.toml diferente de config/codex-mcp.toml"
+import sys, tomllib
+real = tomllib.load(open(sys.argv[1], "rb")).get("mcp_servers", {})
+esperado = tomllib.load(open(sys.argv[2], "rb"))["mcp_servers"]
+erros = [f"{n}.{k}" for n, s in esperado.items() for k, v in s.items()
+         if (sorted(v) if isinstance(v, list) else v) != (sorted(real.get(n, {}).get(k, [])) if isinstance(v, list) else real.get(n, {}).get(k))]
+if erros: print("    diferente em:", erros); sys.exit(1)
+PY
+
+echo
+if [ "$falhas" = 0 ]; then
+  echo "SAB-005: parte medida cumprida. Falta, na conversa: radar duas vezes sem repetir,"
+  echo "nota no Claude Code vista no Codex e favoritar duas vezes."
+else
+  echo "SAB-005: $falhas falha(s)"
+fi
+exit "$falhas"

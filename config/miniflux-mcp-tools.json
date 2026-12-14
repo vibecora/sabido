@@ -16,13 +16,8 @@
     "create_category",
     "update_category",
     "get_category_feeds",
-    "get_entries",
-    "get_category_entries",
-    "get_feed_entries",
     "get_entry",
     "fetch_original_content",
-    "update_entry_status",
-    "toggle_starred",
     "export",
     "get_me",
     "get_version",
@@ -37,8 +32,11 @@
     "delete_user",
     "flush_history",
     "get_api_keys",
+    "get_category_entries",
     "get_category_entry",
     "get_enclosure",
+    "get_entries",
+    "get_feed_entries",
     "get_feed_entry",
     "get_feed_icon",
     "get_icon",
@@ -49,6 +47,9 @@
     "mark_category_as_read",
     "mark_feed_as_read",
     "refresh_category",
-    "save_entry"
-  ]
+    "save_entry",
+    "toggle_starred",
+    "update_entry_status"
+  ],
+  "note": "0.1.1 (SAB-005, ADR 0002): listagens e estado passam ao sabido-core; aqui ficam fontes, categorias, descoberta e item avulso."
 }

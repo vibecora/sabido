@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# SAB-005: liga o sabido-core ao Claude Code e ao Codex e fecha no MCP da
+# comunidade as listagens e as ferramentas de estado (ADR 0002). Roda pelo
+# condutor. Guarda backup antes de mexer em cada arquivo; não apaga regras
+# que já existem. Não lê nem imprime segredo.
+set -euo pipefail
+repo=$(cd "$(dirname "$0")/.." && pwd)
+core="$repo/scripts/core.sh"
+carimbo=$(date +%Y%m%d%H%M%S)
+claude_settings="$HOME/.claude/settings.json"
+codex_config="$HOME/.codex/config.toml"
+
+for f in mcp.env core.env; do
+  [ -r "$HOME/.config/sabido/$f" ] || { echo "ligar-core: falta ~/.config/sabido/$f" >&2; exit 1; }
+done
+bun=$(command -v bun || echo "$HOME/.bun/bin/bun")
+[ -x "$bun" ] || { echo "ligar-core: Bun não encontrado" >&2; exit 1; }
+
+echo "1/4 instalando as dependências do sabido-core pelo bun.lock"
+(cd "$repo" && "$bun" install --frozen-lockfile --production >/dev/null)
+
+echo "2/4 registrando o servidor sabido no Claude Code (escopo do usuário)"
+if command -v claude >/dev/null; then cc=(claude); else cc=(npx -y @anthropic-ai/claude-code); fi
+if "${cc[@]}" mcp get sabido >/dev/null 2>&1; then
+  echo "    já registrado; mantido"
+else
+  "${cc[@]}" mcp add --scope user sabido -- "$core"
+fi
+
+echo "3/4 negando no Claude Code as ferramentas que saíram do MCP da comunidade"
+mkdir -p "$(dirname "$claude_settings")"
+[ -e "$claude_settings" ] && cp -p "$claude_settings" "$claude_settings.bak-sabido-$carimbo"
+python3 -I - "$claude_settings" "$repo/config/claude-permissions.json" <<'PY'
+import json, os, sys
+alvo, fonte = sys.argv[1], sys.argv[2]
+d = json.load(open(alvo)) if os.path.exists(alvo) else {}
+deny = d.setdefault("permissions", {}).setdefault("deny", [])
+novas = [r for r in json.load(open(fonte))["permissions"]["deny"] if r not in deny]
+deny.extend(novas)
+tmp = alvo + ".tmp-sabido"
+with open(tmp, "w") as f:
+    json.dump(d, f, ensure_ascii=False, indent=2); f.write("\n")
+os.replace(tmp, alvo)
+print(f"    {len(novas)} regras acrescentadas, {len(deny)} no total")
+PY
+
+echo "4/4 atualizando no Codex o miniflux e acrescentando o sabido"
+mkdir -p "$(dirname "$codex_config")"
+touch "$codex_config"
+cp -p "$codex_config" "$codex_config.bak-sabido-$carimbo"
+if ! python3 -I - "$codex_config" "$repo/config/codex-mcp.toml" <<'PY'
+import re, sys, tomllib
+alvo, fonte = sys.argv[1], sys.argv[2]
+texto = open(alvo).read()
+gerado = open(fonte).read()
+def secao(nome, s):
+    m = re.search(rf"(?ms)^\[mcp_servers\.{nome}\]\n.*?(?=^\[|\Z)", s)
+    return m
+for nome in ("miniflux", "sabido"):
+    novo = secao(nome, gerado).group(0).rstrip("\n") + "\n"
+    velho = secao(nome, texto)
+    if velho:
+        texto = texto[: velho.start()] + novo + ("\n" if texto[velho.end():] else "") + texto[velho.end():]
+        print(f"    [mcp_servers.{nome}] substituído")
+    else:
+        texto = texto.rstrip("\n") + "\n\n" + novo
+        print(f"    [mcp_servers.{nome}] acrescentado")
+tomllib.loads(texto)
+open(alvo, "w").write(texto)
+PY
+then
+  cp -p "$codex_config.bak-sabido-$carimbo" "$codex_config"
+  echo "ligar-core: config.toml ficaria inválido; restaurado o backup" >&2; exit 1
+fi
+echo "    backup em $codex_config.bak-sabido-$carimbo"
+echo
+echo "Pronto. Reabra o Claude Code e o Codex; depois rode scripts/conferir-sab-005."

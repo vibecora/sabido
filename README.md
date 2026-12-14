@@ -32,3 +32,13 @@ Requer Docker com Compose e o usuário no grupo `docker`.
 O Miniflux fica em http://127.0.0.1:8097. Os segredos ficam em
 `~/.config/sabido/`; nenhum script os imprime. Os passos seguintes (MCP nos
 clientes, skill) estão nas etapas SAB-002 e SAB-003.
+
+## sabido-core (SAB-005)
+
+Requer o Bun. Recria os serviços para o banco publicar 127.0.0.1:15432, cria o
+usuário e o banco `sabido`, liga o servidor aos dois clientes e confere:
+
+    docker compose --env-file ~/.config/sabido/compose.env up -d
+    scripts/criar-banco-sabido
+    scripts/ligar-core
+    scripts/conferir-sab-005

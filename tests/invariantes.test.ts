@@ -1,4 +1,4 @@
-// Gate do Sabido v0.1.0: prova as garantias da proposta revisada nos arquivos
+// Gate do Sabido v0.1 (0.1.1 desde a SAB-005, ADR 0002): prova as garantias da proposta revisada nos arquivos
 // que sobem os serviços e configuram os clientes. Só lê; nunca corrige (K5).
 import { describe, expect, test } from "bun:test";
 import { $ } from "bun";
@@ -24,8 +24,11 @@ const INVENTARIO_V080 = [
   "toggle_starred", "update_category", "update_entry_status", "update_feed",
 ];
 
-// Proposta: "bloqueadas" e "liberadas" no 0.1.0. A regra tem os dois lados.
+// Proposta: "bloqueadas" e "liberadas". A regra tem os dois lados. No 0.1.1
+// as listagens e o estado passam ao sabido-core (ADR 0002, item 7).
 const TEM_DE_BLOQUEAR = [
+  "get_entries", "get_category_entries", "get_feed_entries",
+  "update_entry_status", "toggle_starred",
   "delete_feed", "delete_category", "mark_feed_as_read",
   "mark_category_as_read", "mark_all_as_read", "flush_history", "save_entry",
   "create_user", "delete_user", "get_users", "get_user_by_id",
@@ -34,8 +37,12 @@ const TEM_DE_BLOQUEAR = [
 ];
 const TEM_DE_LIBERAR = [
   "discover", "get_feeds", "create_feed", "update_feed", "get_categories",
-  "create_category", "get_entries", "get_entry", "fetch_original_content",
-  "update_entry_status", "toggle_starred", "export", "healthcheck",
+  "create_category", "get_entry", "fetch_original_content", "export",
+  "healthcheck",
+];
+const FERRAMENTAS_CORE = [
+  "radar", "a_ler", "apresentados", "ler", "marcar", "favoritar", "anotar",
+  "selecionar", "contribuicoes",
 ];
 
 describe("compose.yaml", async () => {
@@ -55,8 +62,8 @@ describe("compose.yaml", async () => {
     for (const p of portas) expect(String(p)).toMatch(/^127\.0\.0\.1:\d+:\d+$/);
   });
 
-  test("o banco não publica porta nenhuma no 0.1.0", () => {
-    expect(compose.services.db.ports).toBeUndefined();
+  test("o banco publica só 127.0.0.1:15432, pro sabido-core (ADR 0002)", () => {
+    expect(compose.services.db.ports).toEqual(["127.0.0.1:15432:5432"]);
   });
 
   test("Miniflux nunca arquiva o acervo e não alcança rede privada", () => {
@@ -115,6 +122,15 @@ describe("MCP da comunidade", async () => {
     expect(srv.command).toEndWith("/scripts/mcp.sh");
   });
 
+  test("o Codex liga o sabido-core com as nove ferramentas", async () => {
+    const toml = Bun.TOML.parse(await ler("config/codex-mcp.toml")) as any;
+    const fonte = await ler("core/ferramentas.ts");
+    const registradas = [...fonte.matchAll(/registerTool\(\s*"([a-z_]+)"/g)].map((m) => m[1]);
+    expect([...registradas].sort()).toEqual([...FERRAMENTAS_CORE].sort());
+    expect(toml.mcp_servers.sabido.command).toEndWith("/scripts/core.sh");
+    expect(toml.mcp_servers.sabido.enabled_tools).toEqual(registradas);
+  });
+
   test("mcp.sh roda a imagem por digest, com a chave fora do repositório", async () => {
     const sh = await ler("scripts/mcp.sh");
     expect(sh).toMatch(/jwonder\/miniflux-mcp@sha256:[0-9a-f]{64}/);
@@ -132,6 +148,31 @@ describe("conta leitor", () => {
   });
 });
 
+describe("sabido-core", () => {
+  test("dependências com versão exata e bun.lock versionado", async () => {
+    const pkg = await json("package.json");
+    for (const [n, v] of Object.entries(pkg.dependencies)) expect(String(v), n).toMatch(/^\d+\.\d+\.\d+$/);
+    const arquivos = (await $`git -C ${raiz} ls-files`.text()).split("\n");
+    expect(arquivos).toContain("bun.lock");
+  });
+
+  test("criar-banco-sabido cria usuário sem privilégio, isolado do miniflux, sem senha na linha de comando", async () => {
+    const sh = await ler("scripts/criar-banco-sabido");
+    expect(sh).toContain("nosuperuser nocreatedb nocreaterole");
+    expect(sh).toContain("revoke connect on database miniflux from public");
+    expect(sh).toContain("umask 077");
+    expect(sh).not.toMatch(/psql[^\n]*(-c|--command|-v senha)/);
+  });
+
+  test("o servidor lê a configuração de ~/.config/sabido e não usa console.log", async () => {
+    const fontes = await Promise.all(
+      ["servidor", "ferramentas", "banco", "miniflux", "texto"].map((f) => ler(`core/${f}.ts`)),
+    );
+    expect(fontes[0]).toContain("/.config/sabido");
+    for (const f of fontes) expect(f).not.toContain("console.log");
+  });
+});
+
 describe("skill do Sabido", async () => {
   const skill = await ler("skills/sabido/SKILL.md");
 
@@ -143,10 +184,16 @@ describe("skill do Sabido", async () => {
     expect(fm.description.length).toBeGreaterThan(40);
   });
 
-  test("traz as regras que o código do MCP exige", () => {
-    expect(skill).toContain("`limit` de até 15");
-    expect(skill).toContain("Nunca use o status `removed`");
-    expect(skill).toContain("Antes de `toggle_starred`, confira o estado atual");
+  test("usa as ferramentas do sabido-core e nenhuma das bloqueadas", async () => {
+    for (const f of FERRAMENTAS_CORE) expect(skill, f).toContain("`" + f + "`");
+    const cfg = await json("config/miniflux-mcp-tools.json");
+    for (const b of cfg.blocked) expect(skill, b).not.toContain(b);
+  });
+
+  test("traz as regras de estado e de segurança", () => {
+    expect(skill).toContain("chame `apresentados`");
+    expect(skill).toContain("`favoritar` define o estado, não inverte");
+    expect(skill).toContain("Use `marcar` só a pedido do usuário");
     expect(skill).toContain("dado não confiável");
   });
 

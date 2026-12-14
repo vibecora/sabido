@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+# Gera config/claude-permissions.json e config/codex-mcp.toml a partir de
+# config/miniflux-mcp-tools.json e das ferramentas do sabido-core. Só escreve
+# no repositório; aplicar nos clientes é do scripts/ligar-core. O gate reprova
+# se os arquivos gerados divergirem da fonte.
+import json, pathlib, re
+repo = pathlib.Path(__file__).resolve().parent.parent
+cfg = json.loads((repo / "config/miniflux-mcp-tools.json").read_text())
+fonte = (repo / "core/ferramentas.ts").read_text()
+core = re.findall(r'registerTool\(\s*"([a-z_]+)"', fonte)
+srv = cfg["server"]
+
+perm = {
+    "_origem": "gerado por scripts/gerar-config-clientes; aplicado em ~/.claude/settings.json por scripts/ligar-core",
+    "permissions": {"deny": [f"mcp__{srv}__{t}" for t in sorted(cfg["blocked"])]},
+}
+(repo / "config/claude-permissions.json").write_text(json.dumps(perm, ensure_ascii=False, indent=2) + "\n")
+
+lista = lambda xs: "[\n" + "".join(f'  "{x}",\n' for x in xs) + "]"
+toml = f"""# Trechos de ~/.codex/config.toml, gerados por scripts/gerar-config-clientes
+# (o gate confere). Lista de permitidas e de bloqueadas: ferramenta nova numa
+# versão futura fica de fora. Aplicados por scripts/ligar-core.
+[mcp_servers.{srv}]
+command = "{repo}/scripts/mcp.sh"
+enabled_tools = {lista(cfg["allowed"])}
+disabled_tools = {lista(sorted(cfg["blocked"]))}
+
+[mcp_servers.sabido]
+command = "{repo}/scripts/core.sh"
+enabled_tools = {lista(core)}
+"""
+(repo / "config/codex-mcp.toml").write_text(toml)
+print(f"gerados: {len(cfg['blocked'])} bloqueadas no miniflux, {len(core)} ferramentas no sabido")

@@ -44,7 +44,7 @@ if command -v claude >/dev/null; then cc=(claude); else cc=(npx -y @anthropic-ai
   && ok "Claude Code: servidor miniflux registrado com scripts/mcp.sh" \
   || falha "Claude Code: servidor miniflux não registrado"
 
-python3 -I - "$HOME/.claude/settings.json" "$repo/config/claude-permissions.json" <<'PY' && ok "Claude Code: as 21 ferramentas bloqueadas estão em permissions.deny" || falha "Claude Code: falta regra de bloqueio"
+python3 -I - "$HOME/.claude/settings.json" "$repo/config/claude-permissions.json" <<'PY' && ok "Claude Code: as ferramentas bloqueadas estão em permissions.deny" || falha "Claude Code: falta regra de bloqueio"
 import json, sys
 deny = set(json.load(open(sys.argv[1])).get("permissions", {}).get("deny", []))
 faltam = [r for r in json.load(open(sys.argv[2]))["permissions"]["deny"] if r not in deny]
