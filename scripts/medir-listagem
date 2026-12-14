@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Mede o tamanho da resposta de uma listagem do MCP (SAB-003; repetir depois do
+# sabido-core). Fala com scripts/mcp.sh por stdio, como os clientes; só lê.
+# Uso: scripts/medir-listagem [limite] [status]   (padrão: 15 unread)
+set -euo pipefail
+repo=$(cd "$(dirname "$0")/.." && pwd)
+python3 -I - "$repo/scripts/mcp.sh" "${1:-15}" "${2:-unread}" <<'PY'
+import json, subprocess, sys, select, time
+mcp, limite, status = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+p = subprocess.Popen([mcp], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+def envia(m): p.stdin.write(json.dumps(m) + "\n"); p.stdin.flush()
+def recebe(id_, prazo=60):
+    fim = time.time() + prazo
+    while time.time() < fim:
+        if select.select([p.stdout], [], [], 1)[0]:
+            linha = p.stdout.readline()
+            if not linha: break
+            m = json.loads(linha)
+            if m.get("id") == id_: return m
+    raise SystemExit("sem resposta do MCP")
+try:
+    envia({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "medir-listagem", "version": "0"}}})
+    recebe(1)
+    envia({"jsonrpc": "2.0", "method": "notifications/initialized"})
+    t0 = time.time()
+    envia({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "get_entries", "arguments": {"limit": limite, "status": status}}})
+    r = recebe(2)
+    dt = time.time() - t0
+finally:
+    p.kill()
+texto = "".join(c.get("text", "") for c in r["result"]["content"])
+try:
+    itens = json.loads(texto).get("entries", [])
+except Exception:
+    itens = []
+conteudo = sum(len(e.get("content", "")) for e in itens)
+print(f"get_entries(limit={limite}, status={status}): {len(itens)} itens em {dt:.1f} s")
+print(f"  resposta: {len(texto.encode()):,} bytes, {len(texto):,} caracteres (~{len(texto)//4:,} tokens, estimativa de 4 caracteres por token)")
+if itens:
+    print(f"  campo content: {conteudo:,} caracteres ({100*conteudo//max(len(texto),1)}% da resposta); média de {len(texto)//len(itens):,} caracteres por item")
+PY
