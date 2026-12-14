@@ -1,90 +1,98 @@
 # GERADO por `vibecora-handoff new`. NÃO edite à mão — edite o arquivo de
 # entrada e rode o comando de novo.
 version: 3
-run_id: sabido-003-skill-e-primeira-conversa-2026-12-14-claude
-recorded_at: 2026-12-14T03:15:49Z
-branch: claude/sabido-003-skill-e-primeira-conversa
-task_class: sabido-003-skill-e-primeira-conversa
+run_id: sabido-004-acervo-2026-12-14-claude
+recorded_at: 2026-12-14T03:22:22Z
+branch: claude/sabido-004-acervo
+task_class: sabido-004-acervo
 operation: implement
 agent_runtime:
   agent: Claude Code
   model: claude-opus-5-5
   environment: local
 change_class:
+  - process
   - product_docs
   - runtime
   - state
 delivery:
   task: >
-    Skill do Sabido ligada ao Claude Code e ao Codex, três fontes de tecnologia
-    importadas por OPML e primeiro radar pela conversa nos dois clientes, com o
-    tamanho da listagem medido.
+    Acervo inicial montado pela conversa: categorias de música e de vinil
+    criadas, as 19 fontes restantes investigadas pelo MCP e cada resultado
+    registrado em seeds/fontes.yaml, inclusive as que falharam.
   completed:
     - >-
-      scripts/ligar-skill: links em ~/.claude/skills/sabido e
-      ~/.agents/skills/sabido para skills/sabido.
+      Categorias Música e lançamentos (4) e Vinil e indústria fonográfica (5)
+      criadas pelo MCP.
     - >-
-      scripts/importar-opml: POST /v1/import com a chave do leitor, primeira
-      coleta e lista das fontes.
+      7 feeds diretos assinados; descoberta achou feed em 10 de 13 páginas
+      iniciais.
     - >-
-      scripts/medir-listagem: get_entries com 15 itens mede 58.381 bytes, cerca
-      de 14,4 mil tokens; 63% é texto dos artigos.
+      20 fontes assinadas, 2 pendentes (Noize e The Vinyl Factory, sem feed
+      detectável); Três Selos pendente dentro da fonte 17.
     - >-
-      Radar, aprofundamento e favorito funcionando no Claude Code e no Codex,
-      sem abrir o Miniflux.
+      Polysom: endereço inferido (polysom.com.br), confirmado pelo discover;
+      marcado como inferência em fontes.yaml.
+    - seeds/fontes-validadas.opml exportado pela ferramenta export do MCP.
     - >-
-      Descrição da skill reescrita: o Codex não a acionava; depois do ajuste,
-      acionou.
-    - Atritos da primeira conversa anotados em docs/diario.md.
+      Gate ganhou o teste que cruza o OPML validado com as fontes assinadas (23
+      testes).
+    - >-
+      scripts/inventario-fontes: lista fontes com total, último item e erro de
+      coleta, sem o texto dos artigos.
+    - Atritos anotados em docs/diario.md.
 code:
   state: local_commit
-  commit: b3974e7
+  commit: 483bd47
 release_intent: not_requested
 tests:
   ran:
-    - bun run gate (22 testes)
-    - ligar-skill, importar-opml e medir-listagem com Miniflux e MCP simulados
-    - Os três scripts na máquina real, rodados pelo condutor
-    - 'Conversas no Claude Code e no Codex: radar, aprofunda o 2, guarda esse'
+    - bun run gate (23 testes)
+    - scripts/inventario-fontes contra Miniflux simulado
+    - create_feed e discover reais pelo MCP nesta sessão
   result: pass
 roadmap:
   status: not_applicable
   reason: A proposta v0.1 é o escopo aprovado e não mudou.
 decisions:
   - decision: >-
-      A descrição da skill manda usá-la sempre antes das ferramentas do miniflux
-      e cita os pedidos típicos.
+      Data do último item preenchida só para 6 fontes; as outras ficam null até
+      o inventário rodar na máquina real.
     rationale: >-
-      O Codex tinha a skill instalada e não a acionava pela descrição anterior;
-      com a nova, acionou.
-  - decision: Codex recebe a skill em ~/.agents/skills, não em ~/.codex/skills.
-    rationale: É o local de skills do usuário na documentação atual do Codex.
+      Pelo MCP, cada consulta traz o artigo inteiro (5 a 8 mil tokens); o script
+      mede o mesmo sem o texto.
+  - decision: >-
+      Três Selos fica registrado como erro dentro da fonte 17, que está assinada
+      pela Rocinante.
+    rationale: >-
+      Os dois endereços sugeridos pelo discover não são feed; não inventar
+      outro.
 risks:
-  - >-
-    Radar que examina muitos itens faz várias listagens de cerca de 14 mil
-    tokens cada até o sabido-core existir.
+  - O endereço da Polysom foi inferido; a busca não trouxe o site oficial.
 assumptions: []
 remaining:
   - task: >-
-      SAB-004: criar as categorias de música e vinil e investigar as 19 fontes
-      restantes pela conversa, registrando em seeds/fontes.yaml.
+      Rodar scripts/inventario-fontes na máquina real e completar ultimo_item em
+      seeds/fontes.yaml.
     owner: '@rafaspol'
     status: ready
     blocking: false
   - task: >-
-      Revisão de sexta: decidir se a leitura própria não pedida (o que o texto
-      ensina à Vibecora) fica na skill.
+      SAB-005: sabido-core com visão compacta de fontes e itens, sem o texto dos
+      artigos.
+    owner: '@rafaspol'
+    status: ready
+    blocking: false
+  - task: >-
+      Revisão de sexta: leitura própria não pedida na skill e teto de itens
+      examinados por radar.
     owner: '@rafaspol'
     status: deferred
     blocking: false
 context:
-  - claim: >-
-      As fontes BR-Linux, Manual do Usuário e Órbita estão assinadas em
-      Tecnologia, com 15, 15 e 50 não lidos.
+  - claim: Há 20 feeds assinados em três categorias.
     basis: verified
-    evidence: get_feeds e fetch_counters pelo MCP em 14/12/2026.
-  - claim: A listagem de 15 itens custa cerca de 14,4 mil tokens.
+    evidence: export pelo MCP em 14/12/2026, salvo em seeds/fontes-validadas.opml.
+  - claim: Noize e The Vinyl Factory não expõem feed detectável pela página inicial.
     basis: observed
-    evidence: >-
-      Saída de scripts/medir-listagem enviada pelo condutor; estimativa de 4
-      caracteres por token.
+    evidence: discover pelo MCP devolveu resource not found em 14/12/2026.
