@@ -55,3 +55,27 @@ mostrado, anotado ou separado para pauta, e o `toggle_starred` inverte o estado 
 - Para ligar, o condutor roda três scripts: o do banco, o de registro nos clientes e o de
   conferência. Os dois primeiros sobem uma porta nova e editam a configuração dos clientes, e
   por isso não são rodados pelo agente.
+
+## Adendo — enums no padrão Quave (SAB-005b, 14/12/2026)
+
+Pedido do condutor, depois de comparar o sabido-core com
+[quavedev/enum](https://github.com/quavedev/enum) e a skill
+[quave-enums](https://github.com/quavedev/skills/blob/main/quave-enums/SKILL.md); tarefa
+`sabido-005b-enums`, aprovada no ledger.
+
+1. **`@quave/enum` 1.0.0** entra com versão exata. Ele não traz tipos: `core/tipos/` declara o
+   módulo e `core/enums/criar.ts` embrulha o `createEnum` para o TypeScript conhecer as chaves
+   e os valores literais de cada entrada.
+2. **Vocabulários em `core/enums/`, um por arquivo:** `TipoEvento` (com a marcação
+   `ehContribuicao` no `APROFUNDADO`), `TipoContribuicao` e `EstadoLeitura`. Só o
+   `EstadoLeitura` tem `value` (`read`, `unread`), porque o formato é do Miniflux.
+3. **O banco guarda a chave** (`ENTREGUE`, `NOTA`...). Os `check` do SQL e os `z.enum` das
+   ferramentas saem do enum. Os parâmetros das ferramentas passam a ser as chaves
+   (`estado: LIDO`, `tipo: NOTA`).
+4. **Versão do esquema** numa tabela `esquema`. O banco criado no SAB-005 é a versão 1, e o
+   servidor o migra para a 2 ao iniciar, numa transação: as restrições trocam e os valores
+   viram as chaves. Banco novo já nasce na versão atual. A migração foi provada contra
+   PostgreSQL pelo PGlite, fora do repositório.
+5. **Gate:** passa a rodar `tsc -p .` (TypeScript 7.0.2, `@types/bun` 1.3.14, só para
+   desenvolvimento) antes dos testes, e um teste reprova qualquer string solta de vocabulário
+   em `core/` fora de `core/enums/`.

@@ -164,6 +164,32 @@ describe("sabido-core", () => {
     expect(sh).not.toMatch(/psql[^\n]*(-c|--command|-v senha)/);
   });
 
+  test("nenhuma string solta de vocabulário fora de core/enums (padrão quave-enums)", async () => {
+    const enums = await Promise.all(
+      ["TipoEvento", "TipoContribuicao", "EstadoLeitura"].map(async (n) =>
+        (await import(`../core/enums/${n}.ts`))[n] as Record<string, { name: string; value?: string }>),
+    );
+    const proibidas = new Set<string>();
+    for (const e of enums)
+      for (const x of Object.values(e)) {
+        proibidas.add(x.name);
+        proibidas.add(x.name.toLowerCase());
+        if (x.value) proibidas.add(x.value);
+      }
+    const arquivos = [...new Bun.Glob("core/**/*.ts").scanSync(raiz)].filter((a) => !a.startsWith("core/enums/"));
+    expect(arquivos.length).toBeGreaterThan(3);
+    for (const a of arquivos) {
+      const fonte = await ler(a);
+      for (const m of fonte.matchAll(/(["'`])([A-Za-z_]+)\1/g))
+        expect(proibidas.has(m[2]), `${a}: ${m[0]}`).toBe(false);
+    }
+  });
+
+  test("o gate checa os tipos antes dos testes", async () => {
+    const pkg = await json("package.json");
+    expect(pkg.scripts.gate).toBe("tsc -p . && bun test");
+  });
+
   test("o servidor lê a configuração de ~/.config/sabido e não usa console.log", async () => {
     const fontes = await Promise.all(
       ["servidor", "ferramentas", "banco", "miniflux", "texto"].map((f) => ler(`core/${f}.ts`)),

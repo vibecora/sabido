@@ -6,6 +6,9 @@ import { SQL } from "bun";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { Banco } from "../core/banco.ts";
+import { EstadoLeitura } from "../core/enums/EstadoLeitura.ts";
+import { TipoContribuicao } from "../core/enums/TipoContribuicao.ts";
+import { TipoEvento } from "../core/enums/TipoEvento.ts";
 import { criarServidor } from "../core/ferramentas.ts";
 import { Miniflux } from "../core/miniflux.ts";
 import { htmlParaTexto, resumo } from "../core/texto.ts";
@@ -151,7 +154,7 @@ describe("sabido-core", () => {
 
   test("perguntar de novo não repete itens, nem de outro cliente, até esgotar", async () => {
     const vistos = new Set<number>();
-    const ja = await banco.comEvento("entregue", entradas.map((e) => e.id));
+    const ja = await banco.comEvento(TipoEvento.ENTREGUE.name, entradas.map((e) => e.id));
     for (const id of ja) vistos.add(id);
     let ultima: any;
     for (let i = 0, cliente = "codex"; i < 20; i++, cliente = cliente === "codex" ? "claude-code" : "codex") {
@@ -178,7 +181,7 @@ describe("sabido-core", () => {
 
   test("uma nota feita no Claude Code aparece no Codex, com a origem", async () => {
     await chamar("claude-code", "anotar", { id: 12, texto: "vale um post sobre prensagem" });
-    const r = await chamar("codex", "contribuicoes", { tipo: "nota" });
+    const r = await chamar("codex", "contribuicoes", { tipo: TipoContribuicao.NOTA.name });
     expect(r.contribuicoes).toHaveLength(1);
     expect(r.contribuicoes[0]).toMatchObject({
       item: 12, titulo: "Item 12", texto: "vale um post sobre prensagem", cliente: "claude-code",
@@ -206,16 +209,16 @@ describe("sabido-core", () => {
     expect(cheio.truncado).toBe(true);
     expect(cheio.texto.length).toBe(500);
     expect(cheio.texto).not.toContain("alert");
-    const r = await chamar("claude-code", "contribuicoes", { tipo: "aprofundado" });
+    const r = await chamar("claude-code", "contribuicoes", { tipo: TipoEvento.APROFUNDADO.name });
     expect(r.contribuicoes.map((c: any) => c.item).sort()).toEqual([7, 9]);
   });
 
   test("marcar define o estado e devolve o estado final", async () => {
-    const lido = await chamar("codex", "marcar", { ids: [3, 5], estado: "lido" });
-    expect(lido.itens).toEqual([{ id: 3, estado: "lido" }, { id: 5, estado: "lido" }]);
-    const de_novo = await chamar("codex", "marcar", { ids: [3], estado: "lido" });
-    expect(de_novo.itens).toEqual([{ id: 3, estado: "lido" }]);
-    await chamar("codex", "marcar", { ids: [5], estado: "nao_lido" });
+    const lido = await chamar("codex", "marcar", { ids: [3, 5], estado: EstadoLeitura.LIDO.name });
+    expect(lido.itens).toEqual([{ id: 3, estado: EstadoLeitura.LIDO.name }, { id: 5, estado: EstadoLeitura.LIDO.name }]);
+    const de_novo = await chamar("codex", "marcar", { ids: [3], estado: EstadoLeitura.LIDO.name });
+    expect(de_novo.itens).toEqual([{ id: 3, estado: EstadoLeitura.LIDO.name }]);
+    await chamar("codex", "marcar", { ids: [5], estado: EstadoLeitura.NAO_LIDO.name });
     expect(entradas.find((e) => e.id === 5)!.status).toBe("unread");
   });
 
@@ -224,7 +227,7 @@ describe("sabido-core", () => {
     await chamar("codex", "selecionar", { id: 16, destino: "rafa" });
     const r = await chamar("claude-code", "contribuicoes", { destino: "amodiscos" });
     expect(r.contribuicoes).toHaveLength(1);
-    expect(r.contribuicoes[0]).toMatchObject({ item: 14, tipo: "selecao", destino: "amodiscos", texto: "reedição" });
+    expect(r.contribuicoes[0]).toMatchObject({ item: 14, tipo: TipoContribuicao.SELECAO.name, destino: "amodiscos", texto: "reedição" });
   });
 
   test("a_ler traz não lidos e favoritos, inclusive favorito já lido", async () => {

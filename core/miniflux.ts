@@ -1,5 +1,6 @@
 // Cliente mínimo da API REST do Miniflux, com a chave da conta leitor.
 // Só as chamadas que o sabido-core usa; nada de usuários, chaves ou exclusão.
+import type { StatusMiniflux } from "./enums/EstadoLeitura.ts";
 
 export interface Entrada {
   id: number;
@@ -7,7 +8,8 @@ export interface Entrada {
   url: string;
   author?: string;
   published_at: string;
-  status: "read" | "unread" | "removed";
+  // "removed" existe no Miniflux, mas o Sabido nunca o usa (proposta v0.1).
+  status: StatusMiniflux | "removed";
   starred: boolean;
   content: string;
   feed: { id: number; title: string; category?: { id: number; title: string } };
@@ -19,7 +21,7 @@ export interface Pagina {
 }
 
 export interface FiltroEntradas {
-  status?: "read" | "unread";
+  status?: StatusMiniflux;
   starred?: boolean;
   category_id?: number;
   published_after?: number;
@@ -78,7 +80,7 @@ export class Miniflux {
     return r?.content ?? "";
   }
 
-  marcar(ids: number[], status: "read" | "unread"): Promise<null> {
+  marcar(ids: number[], status: StatusMiniflux): Promise<null> {
     return this.pedir("PUT", "/v1/entries", { entry_ids: ids, status });
   }
 

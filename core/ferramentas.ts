@@ -4,6 +4,10 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { Banco, Item } from "./banco.ts";
+import { chaves } from "./enums/criar.ts";
+import { EstadoLeitura, estadoPorStatus } from "./enums/EstadoLeitura.ts";
+import { TipoContribuicao } from "./enums/TipoContribuicao.ts";
+import { TipoEvento } from "./enums/TipoEvento.ts";
 import type { Entrada, Miniflux } from "./miniflux.ts";
 import { htmlParaTexto, normalizar, resumo } from "./texto.ts";
 
@@ -97,7 +101,7 @@ export function criarServidor(mf: Miniflux, banco: Banco): McpServer {
             continue;
           }
           const e = await mf.entrada(id).catch(() => null);
-          if (!e || e.status !== "unread") continue;
+          if (!e || e.status !== EstadoLeitura.NAO_LIDO.value) continue;
           if (a.desde && e.published_at.slice(0, 10) < a.desde) continue;
           itens.push(e);
         }
@@ -116,7 +120,7 @@ export function criarServidor(mf: Miniflux, banco: Banco): McpServer {
       let haMais = false;
       for (let offset = 0; ; offset += PAGINA) {
         const p = await mf.entradas({
-          status: "unread",
+          status: EstadoLeitura.NAO_LIDO.value,
           category_id: cat?.id,
           published_after,
           limit: PAGINA,
@@ -124,7 +128,7 @@ export function criarServidor(mf: Miniflux, banco: Banco): McpServer {
         });
         naoLidos = p.total;
         examinados += p.entries.length;
-        const entregues = await banco.comEvento("entregue", p.entries.map((e) => e.id));
+        const entregues = await banco.comEvento(TipoEvento.ENTREGUE.name, p.entries.map((e) => e.id));
         for (const e of p.entries) {
           if (entregues.has(e.id)) continue;
           if (novos.length < a.limite) novos.push(e);
@@ -137,7 +141,7 @@ export function criarServidor(mf: Miniflux, banco: Banco): McpServer {
         }
       }
       await banco.guardarItens(novos.map(paraItem));
-      await banco.registrar("entregue", novos.map((e) => e.id), cliente());
+      await banco.registrar(TipoEvento.ENTREGUE.name, novos.map((e) => e.id), cliente());
       return resposta({
         nao_lidos_no_filtro: naoLidos,
         entregues_agora: novos.length,
@@ -159,18 +163,18 @@ export function criarServidor(mf: Miniflux, banco: Banco): McpServer {
     async (a) => {
       const cat = await categoriaPorNome(a.categoria);
       const [nl, fav] = await Promise.all([
-        mf.entradas({ status: "unread", category_id: cat?.id, limit: a.limite }),
+        mf.entradas({ status: EstadoLeitura.NAO_LIDO.value, category_id: cat?.id, limit: a.limite }),
         mf.entradas({ starred: true, category_id: cat?.id, limit: a.limite }),
       ]);
       const vistos = new Map<number, Entrada>();
       for (const e of [...fav.entries, ...nl.entries]) vistos.set(e.id, e);
-      const entregues = await banco.comEvento("entregue", [...vistos.keys()]);
+      const entregues = await banco.comEvento(TipoEvento.ENTREGUE.name, [...vistos.keys()]);
       return resposta({
         nao_lidos: nl.total,
         favoritos: fav.total,
         itens: [...vistos.values()].map((e) => ({
           ...ficha(e),
-          lido: e.status === "read",
+          lido: e.status === EstadoLeitura.LIDO.value,
           favorito: e.starred,
           entregue: entregues.has(e.id),
         })),
@@ -189,7 +193,7 @@ export function criarServidor(mf: Miniflux, banco: Banco): McpServer {
     },
     async (a) => {
       await garantirItens(a.ids);
-      await banco.registrar("apresentado", a.ids, cliente());
+      await banco.registrar(TipoEvento.APRESENTADO.name, a.ids, cliente());
       return resposta({ registrados: a.ids.length });
     },
   );
@@ -219,12 +223,12 @@ export function criarServidor(mf: Miniflux, banco: Banco): McpServer {
         }
       }
       await banco.guardarItens([paraItem(e)]);
-      await banco.registrar("aprofundado", [a.id], cliente());
+      await banco.registrar(TipoEvento.APROFUNDADO.name, [a.id], cliente());
       return resposta({
         ...ficha(e),
         resumo: undefined,
         autor: e.author || undefined,
-        lido: e.status === "read",
+        lido: e.status === EstadoLeitura.LIDO.value,
         favorito: e.starred,
         origem,
         caracteres: texto.length,
@@ -241,14 +245,14 @@ export function criarServidor(mf: Miniflux, banco: Banco): McpServer {
       description:
         "Só a pedido explícito do usuário. Define o estado (não inverte) e devolve o estado " +
         "final de cada item.",
-      inputSchema: { ids, estado: z.enum(["lido", "nao_lido"]) },
+      inputSchema: { ids, estado: z.enum(chaves(EstadoLeitura)) },
     },
     async (a) => {
-      await mf.marcar(a.ids, a.estado === "lido" ? "read" : "unread");
+      await mf.marcar(a.ids, EstadoLeitura[a.estado].value);
       const final = [];
       for (const id of a.ids) {
         const e = await mf.entrada(id);
-        final.push({ id, estado: e.status === "read" ? "lido" : "nao_lido" });
+        final.push({ id, estado: estadoPorStatus(e.status)?.name ?? e.status });
       }
       return resposta({ itens: final });
     },
@@ -289,7 +293,7 @@ export function criarServidor(mf: Miniflux, banco: Banco): McpServer {
     async (a) => {
       await garantirItens([a.id]);
       const nota = await banco.contribuir({
-        item: a.id, tipo: "nota", texto: a.texto, destino: null, cliente: cliente(),
+        item: a.id, tipo: TipoContribuicao.NOTA.name, texto: a.texto, destino: null, cliente: cliente(),
       });
       return resposta({ nota, item: a.id });
     },
@@ -312,7 +316,7 @@ export function criarServidor(mf: Miniflux, banco: Banco): McpServer {
       await garantirItens([a.id]);
       const destino = normalizar(a.destino);
       const selecao = await banco.contribuir({
-        item: a.id, tipo: "selecao", texto: a.nota ?? null, destino, cliente: cliente(),
+        item: a.id, tipo: TipoContribuicao.SELECAO.name, texto: a.nota ?? null, destino, cliente: cliente(),
       });
       return resposta({ selecao, item: a.id, destino });
     },
@@ -326,7 +330,12 @@ export function criarServidor(mf: Miniflux, banco: Banco): McpServer {
         "Recupera notas, seleções e aprofundamentos, do mais recente ao mais antigo, com o " +
         "cliente (Claude Code, Codex) em que foram feitos.",
       inputSchema: {
-        tipo: z.enum(["nota", "selecao", "aprofundado"]).optional(),
+        tipo: z
+          .enum([
+            ...chaves(TipoContribuicao),
+            ...Object.values(TipoEvento).filter((e) => e.ehContribuicao).map((e) => e.name),
+          ])
+          .optional(),
         destino: z.string().min(1).max(40).optional(),
         desde: z.string().regex(/^\d{4}-\d{2}-\d{2}/, "use AAAA-MM-DD").optional()
           .describe("Só contribuições feitas a partir desta data (AAAA-MM-DD)"),
