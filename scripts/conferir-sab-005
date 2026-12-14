@@ -66,6 +66,18 @@ finally:
     p.kill()
 PY
 
+(cd "$repo" && "$bun" -e '
+const env = Object.fromEntries((await Bun.file(process.env.HOME + "/.config/sabido/core.env").text())
+  .split("\n").filter(Boolean).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
+const { VERSAO_ESQUEMA } = await import("./core/banco.ts");
+const sql = new Bun.SQL(env.SABIDO_DATABASE_URL);
+const [v] = await sql`select versao from esquema`;
+const [r] = await sql`select (select count(*) from eventos where tipo <> upper(tipo)) + (select count(*) from contribuicoes where tipo <> upper(tipo)) as soltos, (select count(*) from contribuicoes) as contribuicoes`;
+await sql.close();
+console.log(`    esquema na versão ${v.versao}; ${r.contribuicoes} contribuição(ões) guardada(s)`);
+if (Number(v.versao) !== VERSAO_ESQUEMA || Number(r.soltos) !== 0) process.exit(1);
+' 2>/dev/null) && ok "banco sabido na versão atual do esquema, com os tipos pela chave do enum" || falha "banco sabido não migrou para a versão atual"
+
 if command -v claude >/dev/null; then cc=(claude); else cc=(npx -y @anthropic-ai/claude-code); fi
 "${cc[@]}" mcp get sabido 2>/dev/null | grep -qF "$repo/scripts/core.sh" \
   && ok "Claude Code: servidor sabido registrado com scripts/core.sh" \
