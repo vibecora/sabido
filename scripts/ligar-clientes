@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# SAB-002: liga o MCP da comunidade ao Claude Code e ao Codex, com as
+# ferramentas bloqueadas negadas no próprio cliente (ADR 0001). Roda pelo
+# condutor. Antes de mexer num arquivo de configuração, guarda um backup ao
+# lado; não apaga nem reordena regras que já existem. Não lê nem imprime segredo.
+set -euo pipefail
+repo=$(cd "$(dirname "$0")/.." && pwd)
+mcp="$repo/scripts/mcp.sh"
+imagem=$(grep -oE 'jwonder/miniflux-mcp@sha256:[0-9a-f]{64}' "$mcp")
+carimbo=$(date +%Y%m%d%H%M%S)
+claude_settings="$HOME/.claude/settings.json"
+codex_config="$HOME/.codex/config.toml"
+
+[ -r "$HOME/.config/sabido/mcp.env" ] || { echo "ligar-clientes: falta ~/.config/sabido/mcp.env (SAB-001)" >&2; exit 1; }
+docker info >/dev/null 2>&1 || { echo "ligar-clientes: sem acesso ao Docker nesta sessão (grupo docker?)" >&2; exit 1; }
+
+echo "1/4 baixando a imagem do MCP por digest"
+docker pull -q "$imagem" >/dev/null
+
+echo "2/4 registrando o servidor miniflux no Claude Code (escopo do usuário)"
+if command -v claude >/dev/null; then cc=(claude); else cc=(npx -y @anthropic-ai/claude-code); fi
+if "${cc[@]}" mcp get miniflux >/dev/null 2>&1; then
+  echo "    já registrado; mantido"
+else
+  "${cc[@]}" mcp add --scope user miniflux -- "$mcp"
+fi
+
+echo "3/4 negando as ferramentas bloqueadas no Claude Code"
+mkdir -p "$(dirname "$claude_settings")"
+[ -e "$claude_settings" ] && cp -p "$claude_settings" "$claude_settings.bak-sabido-$carimbo"
+python3 -I - "$claude_settings" "$repo/config/claude-permissions.json" <<'PY'
+import json, os, sys
+alvo, fonte = sys.argv[1], sys.argv[2]
+d = json.load(open(alvo)) if os.path.exists(alvo) else {}
+deny = d.setdefault("permissions", {}).setdefault("deny", [])
+novas = [r for r in json.load(open(fonte))["permissions"]["deny"] if r not in deny]
+deny.extend(novas)
+tmp = alvo + ".tmp-sabido"
+with open(tmp, "w") as f:
+    json.dump(d, f, ensure_ascii=False, indent=2); f.write("\n")
+os.replace(tmp, alvo)
+print(f"    {len(novas)} regras acrescentadas, {len(deny)} no total")
+PY
+
+echo "4/4 registrando o servidor miniflux no Codex, com permitidas e bloqueadas"
+mkdir -p "$(dirname "$codex_config")"
+touch "$codex_config"
+if grep -q '^\[mcp_servers\.miniflux\]' "$codex_config"; then
+  echo "    já existe [mcp_servers.miniflux] em $codex_config; nada foi alterado."
+  echo "    Compare com config/codex-mcp.toml e ajuste à mão, se preciso."
+else
+  cp -p "$codex_config" "$codex_config.bak-sabido-$carimbo"
+  { echo; sed "s|^command = .*|command = \"$mcp\"|" "$repo/config/codex-mcp.toml"; } >> "$codex_config"
+  if ! python3 -I -c 'import sys,tomllib;tomllib.load(open(sys.argv[1],"rb"))' "$codex_config"; then
+    cp -p "$codex_config.bak-sabido-$carimbo" "$codex_config"
+    echo "ligar-clientes: config.toml ficaria inválido; restaurado o backup" >&2; exit 1
+  fi
+  echo "    acrescentado (backup em $codex_config.bak-sabido-$carimbo)"
+fi
+echo
+echo "Pronto. Reabra o Claude Code e o Codex pra carregarem o servidor; depois rode scripts/conferir-sab-002."

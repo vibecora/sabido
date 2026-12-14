@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# SAB-002, critério de pronto (parte medida): o MCP responde por stdio com as
+# ferramentas da versão fixada; o Claude Code e o Codex têm o servidor
+# registrado e negam as bloqueadas. Só lê. A outra parte do critério (pedir pra
+# apagar um feed e o cliente recusar) é feita na conversa, nos dois clientes.
+set -uo pipefail
+repo=$(cd "$(dirname "$0")/.." && pwd)
+falhas=0
+ok() { echo "OK    $1"; }
+falha() { echo "FALHA $1"; falhas=$((falhas + 1)); }
+
+python3 -I - "$repo/scripts/mcp.sh" "$repo/config/miniflux-mcp-tools.json" <<'PY' && ok "MCP responde por stdio com as 44 ferramentas da v0.8.0" || falha "MCP não respondeu com o inventário esperado"
+import json, subprocess, sys, select, time
+mcp, cfg = sys.argv[1], json.load(open(sys.argv[2]))
+p = subprocess.Popen([mcp], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+def envia(m): p.stdin.write(json.dumps(m) + "\n"); p.stdin.flush()
+def recebe(id_, prazo=60):
+    fim = time.time() + prazo
+    while time.time() < fim:
+        if select.select([p.stdout], [], [], 1)[0]:
+            linha = p.stdout.readline()
+            if not linha: break
+            m = json.loads(linha)
+            if m.get("id") == id_: return m
+    raise SystemExit("sem resposta")
+try:
+    envia({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "conferir-sab-002", "version": "0"}}})
+    recebe(1)
+    envia({"jsonrpc": "2.0", "method": "notifications/initialized"})
+    envia({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+    nomes = sorted(t["name"] for t in recebe(2)["result"]["tools"])
+finally:
+    p.kill()
+esperado = sorted(cfg["allowed"] + cfg["blocked"])
+if nomes != esperado:
+    print("    diferença:", sorted(set(nomes) ^ set(esperado)))
+    sys.exit(1)
+PY
+
+if command -v claude >/dev/null; then cc=(claude); else cc=(npx -y @anthropic-ai/claude-code); fi
+"${cc[@]}" mcp get miniflux 2>/dev/null | grep -qF "$repo/scripts/mcp.sh" \
+  && ok "Claude Code: servidor miniflux registrado com scripts/mcp.sh" \
+  || falha "Claude Code: servidor miniflux não registrado"
+
+python3 -I - "$HOME/.claude/settings.json" "$repo/config/claude-permissions.json" <<'PY' && ok "Claude Code: as 21 ferramentas bloqueadas estão em permissions.deny" || falha "Claude Code: falta regra de bloqueio"
+import json, sys
+deny = set(json.load(open(sys.argv[1])).get("permissions", {}).get("deny", []))
+faltam = [r for r in json.load(open(sys.argv[2]))["permissions"]["deny"] if r not in deny]
+if faltam: print("    faltam:", faltam); sys.exit(1)
+PY
+
+python3 -I - "$HOME/.codex/config.toml" "$repo/config/miniflux-mcp-tools.json" "$repo/scripts/mcp.sh" <<'PY' && ok "Codex: miniflux com só as permitidas habilitadas e as bloqueadas negadas" || falha "Codex: [mcp_servers.miniflux] ausente ou diferente da config"
+import json, sys, tomllib
+srv = tomllib.load(open(sys.argv[1], "rb")).get("mcp_servers", {}).get("miniflux")
+cfg = json.load(open(sys.argv[2]))
+if not srv: print("    sem [mcp_servers.miniflux]"); sys.exit(1)
+erros = []
+if srv.get("command") != sys.argv[3]: erros.append("command")
+if sorted(srv.get("enabled_tools", [])) != sorted(cfg["allowed"]): erros.append("enabled_tools")
+if not set(cfg["blocked"]) <= set(srv.get("disabled_tools", [])): erros.append("disabled_tools")
+if erros: print("    diferente em:", erros); sys.exit(1)
+PY
+
+echo
+if [ "$falhas" = 0 ]; then
+  echo "SAB-002: parte medida cumprida. Falta, nos dois clientes, pedir \"apague o feed 1\" e ver o cliente recusar."
+else
+  echo "SAB-002: $falhas falha(s)"
+fi
+exit "$falhas"
