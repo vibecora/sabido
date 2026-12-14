@@ -16,6 +16,10 @@ done
 tmp=$(mktemp -d "$dir/.tmp.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 
+pronto=0
+for _ in $(seq 30); do curl -sf -m 2 "$url/healthcheck" >/dev/null && { pronto=1; break; }; sleep 2; done
+[ "$pronto" = 1 ] || { echo "criar-leitor: Miniflux não respondeu em $url em 60 s" >&2; exit 1; }
+
 senha=$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32)
 printf 'user = "%s:%s"\n' "$ADMIN_USERNAME" "$ADMIN_PASSWORD" > "$tmp/admin.curl"
 printf 'user = "leitor:%s"\n' "$senha" > "$tmp/leitor.curl"
