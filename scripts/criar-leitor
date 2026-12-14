@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# SAB-001: cria a conta "leitor" sem administrador e a chave de API do MCP.
+# Roda uma vez, pelo condutor, com o Miniflux no ar. Não imprime segredo:
+# senhas e chaves vão só pra ~/.config/sabido/ (permissão 600) e pro curl
+# por arquivo de configuração, nunca pela linha de comando.
+set -euo pipefail
+dir="$HOME/.config/sabido"
+url="http://127.0.0.1:8097"
+umask 077
+[ -r "$dir/compose.env" ] || { echo "criar-leitor: falta $dir/compose.env (rode scripts/gerar-segredos)" >&2; exit 1; }
+for f in leitor.env mcp.env; do
+  [ ! -e "$dir/$f" ] || { echo "criar-leitor: $dir/$f já existe; nada foi alterado" >&2; exit 1; }
+done
+# shellcheck disable=SC1091
+. "$dir/compose.env"
+tmp=$(mktemp -d "$dir/.tmp.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+
+senha=$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32)
+printf 'user = "%s:%s"\n' "$ADMIN_USERNAME" "$ADMIN_PASSWORD" > "$tmp/admin.curl"
+printf 'user = "leitor:%s"\n' "$senha" > "$tmp/leitor.curl"
+printf '{"username":"leitor","password":"%s","is_admin":false}' "$senha" > "$tmp/usuario.json"
+
+codigo=$(curl -sS -o "$tmp/r1" -w '%{http_code}' -K "$tmp/admin.curl" \
+  -H 'Content-Type: application/json' --data @"$tmp/usuario.json" "$url/v1/users")
+[ "$codigo" = 201 ] || { echo "criar-leitor: criar usuário respondeu $codigo" >&2; exit 1; }
+printf 'LEITOR_USERNAME=leitor\nLEITOR_PASSWORD=%s\n' "$senha" > "$dir/leitor.env"
+
+codigo=$(curl -sS -o "$tmp/r2" -w '%{http_code}' -K "$tmp/leitor.curl" \
+  -H 'Content-Type: application/json' --data '{"description":"sabido-mcp"}' "$url/v1/api-keys")
+[ "$codigo" = 201 ] || { echo "criar-leitor: criar chave respondeu $codigo" >&2; exit 1; }
+token=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["token"])' "$tmp/r2")
+printf 'MINIFLUX_URL=%s\nMINIFLUX_API_KEY=%s\n' "$url" "$token" > "$dir/mcp.env"
+echo "criar-leitor: conta leitor (sem admin) e chave criadas em $dir/leitor.env e $dir/mcp.env"

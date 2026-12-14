@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# SAB-001, critério de pronto: chave do leitor sem admin, dados que sobrevivem
+# a restart e nenhuma porta fora de 127.0.0.1. Só lê, exceto o restart que o
+# próprio critério pede. Não imprime segredo.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+dir="$HOME/.config/sabido"
+url="http://127.0.0.1:8097"
+falhas=0
+ok() { echo "OK    $1"; }
+falha() { echo "FALHA $1"; falhas=$((falhas + 1)); }
+compose() { docker compose --env-file "$dir/compose.env" "$@"; }
+me() {
+  local cfg; cfg=$(mktemp); chmod 600 "$cfg"
+  # shellcheck disable=SC1091
+  ( . "$dir/mcp.env"; printf 'header = "X-Auth-Token: %s"\n' "$MINIFLUX_API_KEY" > "$cfg" )
+  curl -sS -m 10 -K "$cfg" "$url/v1/me"; rm -f "$cfg"
+}
+checa_me() {
+  local r; r=$(me 2>/dev/null)
+  python3 -I -c 'import json,sys;d=json.loads(sys.argv[1]);sys.exit(0 if d.get("username")=="leitor" and d.get("is_admin") is False else 1)' "$r" 2>/dev/null
+}
+espera() { for _ in $(seq 30); do curl -sf -m 2 "$url/healthcheck" >/dev/null && return 0; sleep 2; done; return 1; }
+
+checa_me && ok "GET /v1/me com a chave: leitor, is_admin false" || falha "GET /v1/me não mostra leitor sem admin"
+
+end=$(ss -tlnH 2>/dev/null | awk '{print $4}' | grep -E ':8097$')
+if [ -n "$end" ] && [ -z "$(echo "$end" | grep -vx '127\.0\.0\.1:8097')" ]; then
+  ok "Miniflux escuta só em 127.0.0.1:8097"
+else
+  falha "Miniflux escuta fora de 127.0.0.1: ${end:-nada em 8097}"
+fi
+ss -tlnH 2>/dev/null | awk '{print $4}' | grep -E ':5432$' >/dev/null && falha "PostgreSQL escutando no host" || ok "PostgreSQL sem porta no host"
+
+compose restart >/dev/null 2>&1 && espera && checa_me \
+  && ok "depois de docker compose restart, leitor e chave seguem valendo" \
+  || falha "dados não sobreviveram ao restart"
+
+echo; [ "$falhas" = 0 ] && echo "SAB-001: critério de pronto cumprido" || echo "SAB-001: $falhas falha(s)"
+exit "$falhas"

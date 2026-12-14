@@ -123,6 +123,15 @@ describe("MCP da comunidade", async () => {
   });
 });
 
+describe("conta leitor", () => {
+  test("criar-leitor cria a conta sem administrador e não passa senha na linha de comando", async () => {
+    const sh = await ler("scripts/criar-leitor");
+    expect(sh).toContain('"is_admin":false');
+    expect(sh).not.toMatch(/curl[^\n]*-u /);
+    expect(sh).toContain("umask 077");
+  });
+});
+
 describe("skill do Sabido", async () => {
   const skill = await ler("skills/sabido/SKILL.md");
 
