@@ -1,7 +1,7 @@
 # ADR 0003 — Saída em formatos abertos, backup e restauração isolada
 
-- **Estado:** proposto por Claude Code na tarefa `sabido-006-saida-e-recuperacao`, em
-  2026-12-14; aguarda a revisão do condutor (@rafaspol).
+- **Estado:** aceito pelo condutor (@rafaspol) em 2026-12-14 ("Aprovo o 0003"); proposto por
+  Claude Code na tarefa `sabido-006-saida-e-recuperacao`.
 - **Pedido declarado:** "Começa", em 14/12/2026, para a SAB-006 da proposta v0.1.
 
 ## Contexto
