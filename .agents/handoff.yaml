@@ -1,8 +1,8 @@
 # GERADO por `vibecora-handoff new`. NÃO edite à mão — edite o arquivo de
 # entrada e rode o comando de novo.
 version: 3
-run_id: sabido-000-preparacao-2026-12-13-claude
-recorded_at: 2026-12-14T01:20:41Z
+run_id: sabido-000-aceite-2026-12-13-claude
+recorded_at: 2026-12-14T01:24:55Z
 branch: claude/sabido-000-preparacao
 task_class: sabido-000-preparacao
 operation: implement
@@ -11,12 +11,13 @@ agent_runtime:
   model: claude-opus-5-5
   environment: local
 change_class:
+  - general_docs
   - product_docs
   - state
 delivery:
   task: >
-    Repositório local do Sabido no padrão do dia 0 Vibecora, com o esqueleto da
-    proposta v0.1 revisada, versões fixadas e gate de invariantes.
+    Aceite do ADR 0001 (regime laboratório) registrado e SAB-000 fechado: o
+    repositório local do Sabido segue o dia 0 Vibecora com gate de invariantes.
   completed:
     - Repositório bare repos/sabido.git e clone claude/sabido com origin local.
     - >-
@@ -31,11 +32,12 @@ delivery:
       inicial.
     - Gate bun test com 21 testes; sete mutações deliberadas reprovam.
     - >-
-      ADR 0001 proposto; travas em .agents/constraints.yaml; tarefas SAB-000 a
-      SAB-007 propostas no ledger.
+      ADR 0001 aceito pelo condutor em 13/12/2026, regime laboratório; travas em
+      .agents/constraints.yaml.
+    - Tarefas SAB-000 a SAB-007 aprovadas pelo condutor no ledger.
 code:
   state: local_commit
-  commit: 5dc782a
+  commit: a4e93e0
 release_intent: not_requested
 tests:
   ran:
@@ -60,18 +62,16 @@ risks:
   - 'Docker não está instalado na máquina: SAB-001 depende do condutor instalar.'
 assumptions: []
 remaining:
-  - task: 'Aceitar ou ajustar o ADR 0001, incluindo o regime (proposta: laboratório).'
-    owner: '@rafaspol'
-    status: ready
-    blocking: true
-  - task: Aprovar as propostas SAB-000 a SAB-007 no ledger (projeto sabido).
-    owner: '@rafaspol'
-    status: ready
-    blocking: true
   - task: Instalar Docker com Compose na máquina antes do SAB-001.
     owner: '@rafaspol'
     status: blocked
     blocking: true
+  - task: >-
+      Rodar scripts/checar-raiz.py fora do sandbox e commitar o registro do
+      Sabido na raiz (fontes.json, claude.yaml, AGENTS.md).
+    owner: '@rafaspol'
+    status: ready
+    blocking: false
 context:
   - claim: 'Docker não está instalado: não há binário docker nem /var/run/docker.sock.'
     basis: verified
