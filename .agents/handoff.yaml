@@ -1,79 +1,82 @@
 # GERADO por `vibecora-handoff new`. NÃO edite à mão — edite o arquivo de
 # entrada e rode o comando de novo.
 version: 3
-run_id: sabido-001-infraestrutura-2026-12-13-claude
-recorded_at: 2026-12-14T01:34:33Z
-branch: claude/sabido-001-infraestrutura
-task_class: sabido-001-infraestrutura
+run_id: sabido-002-mcp-nos-clientes-2026-12-14-claude
+recorded_at: 2026-12-14T02:53:02Z
+branch: claude/sabido-002-mcp-nos-clientes
+task_class: sabido-002-mcp-nos-clientes
 operation: implement
 agent_runtime:
   agent: Claude Code
   model: claude-opus-5-5
   environment: local
 change_class:
-  - general_docs
-  - process
   - product_docs
   - runtime
   - state
 delivery:
   task: >
-    Miniflux 2.3.6 e PostgreSQL 17.12 no ar só em 127.0.0.1, com a conta leitor
-    sem administrador e a chave de API do MCP em ~/.config/sabido/mcp.env.
+    MCP da comunidade ligado ao Claude Code e ao Codex, com as 21 ferramentas
+    bloqueadas negadas no próprio cliente.
   completed:
     - >-
-      scripts/criar-leitor: conta leitor sem admin e chave por POST /v1/users e
-      /v1/api-keys, segredos fora da linha de comando e da tela.
+      scripts/ligar-clientes: registra o servidor miniflux nos dois clientes,
+      soma as regras de bloqueio ao Claude Code e grava
+      enabled_tools/disabled_tools no Codex, com backup antes de cada arquivo.
     - >-
-      scripts/conferir-sab-001: confere /v1/me, portas e persistência depois de
-      restart.
+      scripts/conferir-sab-002: grupo docker, handshake MCP por stdio com as 44
+      ferramentas e configuração dos dois clientes.
     - >-
-      Condutor subiu os serviços e rodou os scripts em 13/12/2026;
-      conferir-sab-001 deu os quatro OK.
+      Claude Code: a sessão recebe só as 23 permitidas; get_me responde leitor
+      sem admin no Miniflux 2.3.6; delete_feed não é oferecida.
+    - >-
+      Codex: pedido direto de chamar delete_feed respondido como ferramenta
+      indisponível, sem chamada.
 code:
   state: local_commit
-  commit: 1c2865d
+  commit: fcaae4c
 release_intent: not_requested
 tests:
   ran:
     - bun run gate (22 testes)
+    - ligar-clientes e conferir-sab-002 com Docker, MCP e Claude simulados
+    - 'conferir-sab-002 na máquina real, rodado pelo condutor: cinco OK'
     - >-
-      criar-leitor contra Miniflux simulado: chamadas certas, arquivos 600,
-      nenhum segredo impresso, segunda execução recusada
-    - conferir-sab-001 na máquina real, rodado pelo condutor
+      Claude Code: get_me e get_version pelo MCP; busca por delete_feed sem
+      resultado
+    - 'Codex: pedido de chamar delete_feed recusado pelo cliente'
   result: pass
 roadmap:
   status: not_applicable
   reason: A proposta v0.1 é o escopo aprovado e não mudou.
 decisions:
   - decision: >-
-      A chave do leitor é criada pela API (POST /v1/api-keys com o próprio
-      leitor), sem abrir a interface web.
-    rationale: A rota existe no Miniflux 2.3.6 e evita digitar e copiar segredo à mão.
-  - decision: >-
-      Comandos de Docker rodam no terminal do condutor, não no sandbox do
-      agente.
+      O teste de recusa no Codex pede a chamada direta de delete_feed, não só
+      'apague o feed 1'.
     rationale: >-
-      O socket do Docker dá controle da máquina e fica fora do sandbox; o agente
-      confere pela saída dos scripts.
+      Com a lista de feeds vazia, o pedido genérico nem chega a tentar apagar e
+      não prova o bloqueio.
+  - decision: >-
+      Os apps clientes precisam de uma sessão do Linux com o grupo docker pra
+      iniciar o MCP.
+    rationale: newgrp vale só pro terminal; o condutor reiniciou a máquina em 14/12/2026.
 risks: []
 assumptions: []
 remaining:
   - task: >-
-      SAB-002: registrar o MCP no Codex e no Claude Code e aplicar as permissões
-      geradas; exige editar a configuração global dos clientes, que é do
-      condutor.
+      SAB-003: ligar a skill nos dois clientes, importar seeds/inicial.opml e
+      fazer o primeiro radar.
     owner: '@rafaspol'
     status: ready
     blocking: false
 context:
   - claim: >-
-      GET /v1/me com a chave do leitor mostra is_admin false; Miniflux só em
-      127.0.0.1:8097; PostgreSQL sem porta no host; dados sobrevivem a restart.
+      Os dois clientes têm o servidor miniflux e negam as 21 ferramentas
+      bloqueadas.
     basis: observed
-    evidence: Saída de scripts/conferir-sab-001 enviada pelo condutor em 13/12/2026.
-  - claim: O sandbox do agente não alcança /var/run/docker.sock.
-    basis: verified
     evidence: >-
-      docker info no sandbox: permission denied; socket aparece como
-      nobody:nogroup.
+      Saída de conferir-sab-002 e resposta do Codex enviadas pelo condutor;
+      lista de ferramentas desta sessão do Claude Code.
+  - claim: O Miniflux ainda não tem nenhum feed assinado.
+    basis: observed
+    evidence: 'Resposta do Codex: lista de feeds vazia.'
