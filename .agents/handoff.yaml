@@ -1,10 +1,10 @@
 # GERADO por `vibecora-handoff new`. NÃO edite à mão — edite o arquivo de
 # entrada e rode o comando de novo.
 version: 3
-run_id: sabido-002-mcp-nos-clientes-2026-12-14-claude
-recorded_at: 2026-12-14T02:53:02Z
-branch: claude/sabido-002-mcp-nos-clientes
-task_class: sabido-002-mcp-nos-clientes
+run_id: sabido-003-skill-e-primeira-conversa-2026-12-14-claude
+recorded_at: 2026-12-14T03:15:49Z
+branch: claude/sabido-003-skill-e-primeira-conversa
+task_class: sabido-003-skill-e-primeira-conversa
 operation: implement
 agent_runtime:
   agent: Claude Code
@@ -16,67 +16,75 @@ change_class:
   - state
 delivery:
   task: >
-    MCP da comunidade ligado ao Claude Code e ao Codex, com as 21 ferramentas
-    bloqueadas negadas no próprio cliente.
+    Skill do Sabido ligada ao Claude Code e ao Codex, três fontes de tecnologia
+    importadas por OPML e primeiro radar pela conversa nos dois clientes, com o
+    tamanho da listagem medido.
   completed:
     - >-
-      scripts/ligar-clientes: registra o servidor miniflux nos dois clientes,
-      soma as regras de bloqueio ao Claude Code e grava
-      enabled_tools/disabled_tools no Codex, com backup antes de cada arquivo.
+      scripts/ligar-skill: links em ~/.claude/skills/sabido e
+      ~/.agents/skills/sabido para skills/sabido.
     - >-
-      scripts/conferir-sab-002: grupo docker, handshake MCP por stdio com as 44
-      ferramentas e configuração dos dois clientes.
+      scripts/importar-opml: POST /v1/import com a chave do leitor, primeira
+      coleta e lista das fontes.
     - >-
-      Claude Code: a sessão recebe só as 23 permitidas; get_me responde leitor
-      sem admin no Miniflux 2.3.6; delete_feed não é oferecida.
+      scripts/medir-listagem: get_entries com 15 itens mede 58.381 bytes, cerca
+      de 14,4 mil tokens; 63% é texto dos artigos.
     - >-
-      Codex: pedido direto de chamar delete_feed respondido como ferramenta
-      indisponível, sem chamada.
+      Radar, aprofundamento e favorito funcionando no Claude Code e no Codex,
+      sem abrir o Miniflux.
+    - >-
+      Descrição da skill reescrita: o Codex não a acionava; depois do ajuste,
+      acionou.
+    - Atritos da primeira conversa anotados em docs/diario.md.
 code:
   state: local_commit
-  commit: fcaae4c
+  commit: b3974e7
 release_intent: not_requested
 tests:
   ran:
     - bun run gate (22 testes)
-    - ligar-clientes e conferir-sab-002 com Docker, MCP e Claude simulados
-    - 'conferir-sab-002 na máquina real, rodado pelo condutor: cinco OK'
-    - >-
-      Claude Code: get_me e get_version pelo MCP; busca por delete_feed sem
-      resultado
-    - 'Codex: pedido de chamar delete_feed recusado pelo cliente'
+    - ligar-skill, importar-opml e medir-listagem com Miniflux e MCP simulados
+    - Os três scripts na máquina real, rodados pelo condutor
+    - 'Conversas no Claude Code e no Codex: radar, aprofunda o 2, guarda esse'
   result: pass
 roadmap:
   status: not_applicable
   reason: A proposta v0.1 é o escopo aprovado e não mudou.
 decisions:
   - decision: >-
-      O teste de recusa no Codex pede a chamada direta de delete_feed, não só
-      'apague o feed 1'.
+      A descrição da skill manda usá-la sempre antes das ferramentas do miniflux
+      e cita os pedidos típicos.
     rationale: >-
-      Com a lista de feeds vazia, o pedido genérico nem chega a tentar apagar e
-      não prova o bloqueio.
-  - decision: >-
-      Os apps clientes precisam de uma sessão do Linux com o grupo docker pra
-      iniciar o MCP.
-    rationale: newgrp vale só pro terminal; o condutor reiniciou a máquina em 14/12/2026.
-risks: []
+      O Codex tinha a skill instalada e não a acionava pela descrição anterior;
+      com a nova, acionou.
+  - decision: Codex recebe a skill em ~/.agents/skills, não em ~/.codex/skills.
+    rationale: É o local de skills do usuário na documentação atual do Codex.
+risks:
+  - >-
+    Radar que examina muitos itens faz várias listagens de cerca de 14 mil
+    tokens cada até o sabido-core existir.
 assumptions: []
 remaining:
   - task: >-
-      SAB-003: ligar a skill nos dois clientes, importar seeds/inicial.opml e
-      fazer o primeiro radar.
+      SAB-004: criar as categorias de música e vinil e investigar as 19 fontes
+      restantes pela conversa, registrando em seeds/fontes.yaml.
     owner: '@rafaspol'
     status: ready
     blocking: false
+  - task: >-
+      Revisão de sexta: decidir se a leitura própria não pedida (o que o texto
+      ensina à Vibecora) fica na skill.
+    owner: '@rafaspol'
+    status: deferred
+    blocking: false
 context:
   - claim: >-
-      Os dois clientes têm o servidor miniflux e negam as 21 ferramentas
-      bloqueadas.
+      As fontes BR-Linux, Manual do Usuário e Órbita estão assinadas em
+      Tecnologia, com 15, 15 e 50 não lidos.
+    basis: verified
+    evidence: get_feeds e fetch_counters pelo MCP em 14/12/2026.
+  - claim: A listagem de 15 itens custa cerca de 14,4 mil tokens.
     basis: observed
     evidence: >-
-      Saída de conferir-sab-002 e resposta do Codex enviadas pelo condutor;
-      lista de ferramentas desta sessão do Claude Code.
-  - claim: O Miniflux ainda não tem nenhum feed assinado.
-    basis: observed
-    evidence: 'Resposta do Codex: lista de feeds vazia.'
+      Saída de scripts/medir-listagem enviada pelo condutor; estimativa de 4
+      caracteres por token.
