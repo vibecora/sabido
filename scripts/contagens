@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# SAB-006: retrato comparável dos dois bancos, para o backup e a restauração.
+# Uso: scripts/contagens <comando psql...>  (o comando recebe o SQL na entrada).
+# Conta fontes, categorias, itens, lidos e favoritos do Miniflux; itens, eventos
+# e contribuições do sabido; e resume em hash as URLs das fontes, os favoritos,
+# os lidos e o texto das notas, sem imprimir nenhum deles.
+set -euo pipefail
+[ $# -gt 0 ] || { echo "uso: scripts/contagens <psql ...>" >&2; exit 2; }
+printf '%s\n' \
+  '\connect miniflux' \
+  "select 'miniflux.fontes', count(*) from feeds;" \
+  "select 'miniflux.fontes_desativadas', count(*) from feeds where disabled;" \
+  "select 'miniflux.categorias', count(*) from categories;" \
+  "select 'miniflux.itens', count(*) from entries;" \
+  "select 'miniflux.lidos', count(*) from entries where status = 'read';" \
+  "select 'miniflux.favoritos', count(*) from entries where starred;" \
+  "select 'miniflux.hash_fontes', md5(coalesce(string_agg(feed_url, ' ' order by feed_url), '')) from feeds;" \
+  "select 'miniflux.hash_favoritos', md5(coalesce(string_agg(id::text, ' ' order by id), '')) from entries where starred;" \
+  "select 'miniflux.hash_lidos', md5(coalesce(string_agg(id::text, ' ' order by id), '')) from entries where status = 'read';" \
+  '\connect sabido' \
+  "select 'sabido.esquema', versao from esquema;" \
+  "select 'sabido.itens', count(*) from itens;" \
+  "select 'sabido.eventos.' || tipo, count(*) from eventos group by tipo order by tipo;" \
+  "select 'sabido.contribuicoes.' || tipo, count(*) from contribuicoes group by tipo order by tipo;" \
+  "select 'sabido.hash_contribuicoes', md5(coalesce(string_agg(id || coalesce(texto, '') || coalesce(destino, ''), ' ' order by id), '')) from contribuicoes;" \
+  | "$@" -X -q -At -F '=' -v ON_ERROR_STOP=1

@@ -30,7 +30,7 @@ await outro.close().catch(() => {});
 if (entrou) throw new Error("usuário sabido conecta no banco do miniflux");
 ' >/dev/null 2>&1) && ok "banco sabido em 127.0.0.1:15432, sem privilégio e sem acesso ao miniflux" || falha "banco sabido: endereço, privilégio ou isolamento errado"
 
-python3 -I - "$repo/scripts/core.sh" <<'PY' && ok "sabido-core responde por stdio com as 9 ferramentas" || falha "sabido-core não respondeu como esperado"
+python3 -I - "$repo/scripts/core.sh" <<'PY' && ok "sabido-core responde por stdio com as 10 ferramentas" || falha "sabido-core não respondeu como esperado"
 import json, subprocess, sys, select, time
 p = subprocess.Popen([sys.argv[1]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 def envia(m): p.stdin.write(json.dumps(m) + "\n"); p.stdin.flush()
@@ -49,7 +49,7 @@ try:
     envia({"jsonrpc": "2.0", "method": "notifications/initialized"})
     envia({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
     nomes = sorted(t["name"] for t in recebe(2)["result"]["tools"])
-    esperado = sorted(["a_ler", "anotar", "apresentados", "contribuicoes", "favoritar", "ler", "marcar", "radar", "selecionar"])
+    esperado = sorted(["a_ler", "anotar", "apresentados", "contribuicoes", "exportar", "favoritar", "ler", "marcar", "radar", "selecionar"])
     if nomes != esperado: print("    ferramentas:", nomes); sys.exit(1)
     envia({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "a_ler", "arguments": {"limite": 15}}})
     r = recebe(3)["result"]

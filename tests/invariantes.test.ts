@@ -42,7 +42,7 @@ const TEM_DE_LIBERAR = [
 ];
 const FERRAMENTAS_CORE = [
   "radar", "a_ler", "apresentados", "ler", "marcar", "favoritar", "anotar",
-  "selecionar", "contribuicoes",
+  "selecionar", "contribuicoes", "exportar",
 ];
 
 describe("compose.yaml", async () => {
@@ -165,8 +165,10 @@ describe("sabido-core", () => {
   });
 
   test("nenhuma string solta de vocabulário fora de core/enums (padrão quave-enums)", async () => {
+    const nomes = [...new Bun.Glob("core/enums/[A-Z]*.ts").scanSync(raiz)].map((a) => a.slice(11, -3));
+    expect(nomes.length).toBeGreaterThanOrEqual(4);
     const enums = await Promise.all(
-      ["TipoEvento", "TipoContribuicao", "EstadoLeitura"].map(async (n) =>
+      nomes.map(async (n) =>
         (await import(`../core/enums/${n}.ts`))[n] as Record<string, { name: string; value?: string }>),
     );
     const proibidas = new Set<string>();
@@ -196,6 +198,46 @@ describe("sabido-core", () => {
     );
     expect(fontes[0]).toContain("/.config/sabido");
     for (const f of fontes) expect(f).not.toContain("console.log");
+  });
+});
+
+describe("saída e recuperação (SAB-006)", async () => {
+  const principal = await yaml("compose.yaml");
+  const isolado = await yaml("compose.restauracao.yaml");
+
+  test("a restauração usa projeto próprio, mesma imagem, sem porta e sem o volume do Sabido", () => {
+    expect(isolado.name).toBe("sabido-restauracao");
+    expect(Object.keys(isolado.services)).toEqual(["db"]);
+    expect(isolado.services.db.image).toBe(principal.services.db.image);
+    expect(isolado.services.db.ports).toBeUndefined();
+    expect(Object.keys(isolado.volumes)).toEqual(["sabido-restauracao-pg"]);
+    expect(JSON.stringify(isolado)).not.toContain("sabido-pg:");
+  });
+
+  test("restore.sh só derruba o projeto isolado e confere o backup antes", async () => {
+    const sh = await ler("scripts/restore.sh");
+    const arquivosCompose = [...sh.matchAll(/-f "\$repo\/([^"]+)"/g)].map((m) => m[1]);
+    expect(arquivosCompose).toEqual(["compose.restauracao.yaml"]);
+    const codigo = sh.split("\n").filter((l) => !l.trimStart().startsWith("#")).join("\n");
+    expect(codigo).not.toContain("sabido-pg");
+    expect(sh).toContain("sha256sum -c");
+  });
+
+  test("backup.sh grava com permissão fechada, fora do repositório", async () => {
+    const sh = await ler("scripts/backup.sh");
+    expect(sh).toContain("umask 077");
+    expect(sh).toContain('"$HOME/.local/share/sabido/backups/');
+    expect(sh).toContain("SHA256SUMS");
+  });
+
+  test("o esquema do Atom vem da RFC 4287 e o xmllint o aceita", async () => {
+    const rng = await ler("config/atom-rfc4287.rng");
+    expect(rng).toContain("RFC 4287");
+    const atom = Buffer.from(
+      '<feed xmlns="http://www.w3.org/2005/Atom"><title>t</title><id>urn:x</id><updated>2026-12-14T00:00:00Z</updated><author><name>a</name></author></feed>',
+    );
+    const r = await $`xmllint --noout --relaxng ${raiz + "config/atom-rfc4287.rng"} - < ${atom}`.nothrow().quiet();
+    expect(r.exitCode, r.stderr.toString()).toBe(0);
   });
 });
 

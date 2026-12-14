@@ -38,7 +38,7 @@ export class ErroMiniflux extends Error {
 export class Miniflux {
   constructor(private readonly url: string, private readonly chave: string) {}
 
-  private async pedir(metodo: string, caminho: string, corpo?: unknown): Promise<any> {
+  private async pedir(metodo: string, caminho: string, corpo?: unknown, bruto = false): Promise<any> {
     const r = await fetch(this.url.replace(/\/$/, "") + caminho, {
       method: metodo,
       headers: {
@@ -57,6 +57,7 @@ export class Miniflux {
       } catch {}
       throw new ErroMiniflux(r.status, `Miniflux ${metodo} ${caminho.split("?")[0]}: ${r.status} ${msg}`);
     }
+    if (bruto) return texto;
     return texto ? JSON.parse(texto) : null;
   }
 
@@ -87,6 +88,11 @@ export class Miniflux {
   /** Inverte o favorito no Miniflux. Só chamar depois de conferir o estado. */
   inverterFavorito(id: number): Promise<null> {
     return this.pedir("PUT", `/v1/entries/${id}/bookmark`);
+  }
+
+  /** OPML das fontes assinadas, como o próprio Miniflux exporta. */
+  opml(): Promise<string> {
+    return this.pedir("GET", "/v1/export", undefined, true);
   }
 
   categorias(): Promise<{ id: number; title: string }[]> {

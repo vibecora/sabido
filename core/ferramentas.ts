@@ -6,12 +6,14 @@ import { z } from "zod";
 import type { Banco, Item } from "./banco.ts";
 import { chaves } from "./enums/criar.ts";
 import { EstadoLeitura, estadoPorStatus } from "./enums/EstadoLeitura.ts";
+import { FormatoExportacao } from "./enums/FormatoExportacao.ts";
 import { TipoContribuicao } from "./enums/TipoContribuicao.ts";
 import { TipoEvento } from "./enums/TipoEvento.ts";
 import type { Entrada, Miniflux } from "./miniflux.ts";
+import { exportarAtom, exportarJson, exportarOpml } from "./exportar.ts";
 import { htmlParaTexto, normalizar, resumo } from "./texto.ts";
 
-export const VERSAO = "0.1.1";
+export const VERSAO = "0.1.2";
 const PAGINA = 100;
 const TETO_EXAMINADOS = 3000;
 const ORIGINAL_ABAIXO_DE = 600;
@@ -46,7 +48,7 @@ const categoria = z.string().min(1).max(80).optional()
 const desde = z.string().regex(/^\d{4}-\d{2}-\d{2}/, "use AAAA-MM-DD").optional()
   .describe("Só itens publicados a partir desta data (AAAA-MM-DD)");
 
-export function criarServidor(mf: Miniflux, banco: Banco): McpServer {
+export function criarServidor(mf: Miniflux, banco: Banco, opcoes: { pastaExportacao: string }): McpServer {
   const servidor = new McpServer({ name: "sabido", version: VERSAO });
   const cliente = () => servidor.server.getClientVersion()?.name || "desconhecido";
 
@@ -349,6 +351,35 @@ export function criarServidor(mf: Miniflux, banco: Banco): McpServer {
         destino: a.destino ? normalizar(a.destino) : undefined,
       });
       return resposta({ total: linhas.length, contribuicoes: linhas });
+    },
+  );
+
+  servidor.registerTool(
+    "exportar",
+    {
+      title: "Exportar em formato aberto",
+      description:
+        "Grava na pasta local do Sabido: ATOM das seleções (um arquivo por destino, ou só o " +
+        "destino pedido), JSON de todas as contribuições ou OPML das fontes. Não publica nem " +
+        "envia nada; devolve o caminho de cada arquivo.",
+      inputSchema: {
+        formato: z.enum(chaves(FormatoExportacao)),
+        destino: z.string().min(1).max(40).optional()
+          .describe("Só para ATOM: o destino das seleções (ex.: amodiscos)"),
+      },
+    },
+    async (a) => {
+      const pasta = opcoes.pastaExportacao;
+      const formato = FormatoExportacao[a.formato];
+      if (a.destino && !formato.porDestino)
+        throw new Error(`Destino só vale para ${FormatoExportacao.ATOM.name}.`);
+      const arquivos =
+        formato.name === FormatoExportacao.ATOM.name
+          ? await exportarAtom(banco, pasta, a.destino ? normalizar(a.destino) : undefined)
+          : formato.name === FormatoExportacao.JSON.name
+            ? await exportarJson(banco, pasta)
+            : await exportarOpml(mf, pasta);
+      return resposta({ pasta, arquivos });
     },
   );
 

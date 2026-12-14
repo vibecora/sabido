@@ -164,7 +164,7 @@ export class Banco {
     if (!doEvento) {
       linhas.push(
         ...(await this.sql`
-          select c.tipo, c.texto, c.destino, c.cliente, c.momento,
+          select c.id, c.tipo, c.texto, c.destino, c.cliente, c.momento,
                  i.id as item, i.titulo, i.fonte, i.url
           from contribuicoes c join itens i on i.id = c.item
           where (cast(${f.tipo ?? null} as text) is null or c.tipo = ${f.tipo ?? null})
@@ -179,7 +179,7 @@ export class Banco {
       for (const ev of eventos) {
         linhas.push(
           ...(await this.sql`
-            select e.tipo, null as texto, null as destino, e.cliente, e.momento,
+            select e.id, e.tipo, null as texto, null as destino, e.cliente, e.momento,
                    i.id as item, i.titulo, i.fonte, i.url
             from eventos e join itens i on i.id = e.item
             where e.tipo = ${ev.name}

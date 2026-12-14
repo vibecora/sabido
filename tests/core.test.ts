@@ -5,7 +5,12 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SQL } from "bun";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { $ } from "bun";
 import { Banco } from "../core/banco.ts";
+import { FormatoExportacao } from "../core/enums/FormatoExportacao.ts";
 import { EstadoLeitura } from "../core/enums/EstadoLeitura.ts";
 import { TipoContribuicao } from "../core/enums/TipoContribuicao.ts";
 import { TipoEvento } from "../core/enums/TipoEvento.ts";
@@ -14,6 +19,9 @@ import { Miniflux } from "../core/miniflux.ts";
 import { htmlParaTexto, resumo } from "../core/texto.ts";
 
 const CHAVE = "chave-de-teste";
+const OPML = `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0"><head><title>Miniflux</title></head><body><outline text="Tecnologia"><outline title="Fonte Tec" text="Fonte Tec" xmlUrl="https://exemplo.test/feed" htmlUrl="https://exemplo.test/" type="rss"></outline></outline></body></opml>\n`;
+const PASTA = process.env.SABIDO_PASTA_TESTE ?? mkdtempSync(join(tmpdir(), "sabido-exports-"));
+const ESQUEMA_ATOM = new URL("../config/atom-rfc4287.rng", import.meta.url).pathname;
 const CATEGORIAS = [
   { id: 3, title: "Tecnologia" },
   { id: 4, title: "Música e lançamentos" },
@@ -51,6 +59,7 @@ function rotear(req: Request, corpo: any): Response {
   if (req.headers.get("X-Auth-Token") !== CHAVE) return Response.json({ error_message: "x" }, { status: 401 });
   const um = u.pathname.match(/^\/v1\/entries\/(\d+)(\/[a-z-]+)?$/);
   if (req.method === "GET" && u.pathname === "/v1/categories") return Response.json(CATEGORIAS);
+  if (req.method === "GET" && u.pathname === "/v1/export") return new Response(OPML, { headers: { "Content-Type": "text/xml" } });
   if (req.method === "GET" && u.pathname === "/v1/entries") {
     const q = u.searchParams;
     let l = entradas.filter((e) =>
@@ -87,7 +96,7 @@ const clientes: Record<string, Client> = {};
 
 async function conectar(nome: string) {
   const mf = new Miniflux(`http://127.0.0.1:${servidorHttp.port}`, CHAVE);
-  const servidor = criarServidor(mf, banco);
+  const servidor = criarServidor(mf, banco, { pastaExportacao: PASTA });
   const [a, b] = InMemoryTransport.createLinkedPair();
   await servidor.connect(a);
   const c = new Client({ name: nome, version: "1" });
@@ -135,7 +144,7 @@ describe("sabido-core", () => {
   test("expõe exatamente as nove ferramentas do 0.1.1", async () => {
     const { tools } = await clientes.codex.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(
-      ["a_ler", "anotar", "apresentados", "contribuicoes", "favoritar", "ler", "marcar", "radar", "selecionar"],
+      ["a_ler", "anotar", "apresentados", "contribuicoes", "exportar", "favoritar", "ler", "marcar", "radar", "selecionar"],
     );
   });
 
@@ -230,6 +239,42 @@ describe("sabido-core", () => {
     expect(r.contribuicoes[0]).toMatchObject({ item: 14, tipo: TipoContribuicao.SELECAO.name, destino: "amodiscos", texto: "reedição" });
   });
 
+  test("exportar ATOM gera um feed válido pela RFC 4287 por destino", async () => {
+    await chamar("claude-code", "selecionar", { id: 18, destino: "amodiscos", nota: "prensagem <nova> & rara" });
+    const r = await chamar("codex", "exportar", { formato: FormatoExportacao.ATOM.name });
+    expect(r.pasta).toBe(PASTA);
+    expect(r.arquivos.map((a: any) => [a.destino, a.itens]).sort()).toEqual([["amodiscos", 2], ["rafa", 1]]);
+    for (const a of r.arquivos) {
+      const v = await $`xmllint --noout --relaxng ${ESQUEMA_ATOM} ${a.caminho}`.nothrow().quiet();
+      expect(v.exitCode, v.stderr.toString()).toBe(0);
+    }
+    const xml = readFileSync(join(PASTA, "selecoes-amodiscos.atom"), "utf8");
+    const ids = [...xml.matchAll(/<id>(urn:uuid:[^<]+)<\/id>/g)].map((m) => m[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.length).toBe(3);
+    expect(xml).toContain("prensagem &lt;nova&gt; &amp; rara");
+    expect(xml).toContain("Item 18");
+    const de_novo = await chamar("codex", "exportar", { formato: FormatoExportacao.ATOM.name, destino: "Amodiscos" });
+    expect(de_novo.arquivos).toHaveLength(1);
+    expect(readFileSync(join(PASTA, "selecoes-amodiscos.atom"), "utf8").match(/<id>[^<]+<\/id>/)![0]).toBe(
+      xml.match(/<id>[^<]+<\/id>/)![0],
+    );
+  });
+
+  test("exportar JSON traz todas as contribuições e OPML vem do Miniflux", async () => {
+    const j = await chamar("codex", "exportar", { formato: FormatoExportacao.JSON.name });
+    const corpo = JSON.parse(readFileSync(j.arquivos[0].caminho, "utf8"));
+    const tipos = new Set(corpo.contribuicoes.map((c: any) => c.tipo));
+    expect([...tipos].sort()).toEqual([TipoContribuicao.NOTA.name, TipoContribuicao.SELECAO.name, TipoEvento.APROFUNDADO.name].sort());
+    expect(j.arquivos[0].itens).toBe(corpo.contribuicoes.length);
+    const o = await chamar("codex", "exportar", { formato: FormatoExportacao.OPML.name });
+    expect(readFileSync(o.arquivos[0].caminho, "utf8")).toBe(OPML);
+    expect(o.arquivos[0].itens).toBe(1);
+    expect(readdirSync(PASTA).sort()).toEqual(["contribuicoes.json", "fontes.opml", "selecoes-amodiscos.atom", "selecoes-rafa.atom"]);
+    const erro: any = await clientes.codex.callTool({ name: "exportar", arguments: { formato: FormatoExportacao.JSON.name, destino: "rafa" } });
+    expect(erro.isError).toBe(true);
+  });
+
   test("a_ler traz não lidos e favoritos, inclusive favorito já lido", async () => {
     const r = await chamar("codex", "a_ler", { categoria: "Tecnologia", limite: 5 });
     expect(r.itens.find((i: any) => i.id === 500)).toMatchObject({ lido: true, favorito: true });
@@ -245,6 +290,6 @@ describe("sabido-core", () => {
   test("nenhuma chamada apaga ou usa rota fora das previstas", () => {
     expect(chamadas.some((c) => c.startsWith("DELETE"))).toBe(false);
     for (const c of chamadas)
-      expect(c).toMatch(/^(GET \/v1\/(entries|categories)|GET \/v1\/entries\/\d+(\/fetch-content)?|PUT \/v1\/entries(\/\d+\/bookmark)?)$/);
+      expect(c).toMatch(/^(GET \/v1\/(entries|categories|export)|GET \/v1\/entries\/\d+(\/fetch-content)?|PUT \/v1\/entries(\/\d+\/bookmark)?)$/);
   });
 });

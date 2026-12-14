@@ -27,5 +27,7 @@ if (!core.SABIDO_DATABASE_URL) throw new Error("sabido-core: core.env sem SABIDO
 const sql = new SQL(core.SABIDO_DATABASE_URL);
 const banco = new Banco(sql);
 await banco.iniciar();
-const servidor = criarServidor(new Miniflux(mcp.MINIFLUX_URL, mcp.MINIFLUX_API_KEY), banco);
+const servidor = criarServidor(new Miniflux(mcp.MINIFLUX_URL, mcp.MINIFLUX_API_KEY), banco, {
+  pastaExportacao: `${process.env.HOME}/.local/share/sabido/exports`,
+});
 await servidor.connect(new StdioServerTransport());

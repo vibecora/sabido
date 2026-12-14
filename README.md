@@ -42,3 +42,12 @@ usuário e o banco `sabido`, liga o servidor aos dois clientes e confere:
     scripts/criar-banco-sabido
     scripts/ligar-core
     scripts/conferir-sab-005
+
+## Saída e recuperação (SAB-006)
+
+Na conversa: "gera o Atom do amodiscos", "exporta o JSON das contribuições",
+"exporta o OPML das fontes". Os arquivos ficam em `~/.local/share/sabido/exports/`.
+
+    scripts/backup.sh
+    scripts/restore.sh
+    scripts/conferir-sab-006

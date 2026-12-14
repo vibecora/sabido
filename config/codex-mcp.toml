@@ -64,4 +64,5 @@ enabled_tools = [
   "anotar",
   "selecionar",
   "contribuicoes",
+  "exportar",
 ]

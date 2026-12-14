@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# SAB-006, critério de pronto: o Atom das seleções feitas na conversa passa no
+# esquema da RFC 4287 (validação local, nada sai da máquina), o JSON e o OPML
+# abrem, e a última restauração isolada bateu com o backup. Só lê.
+set -uo pipefail
+repo=$(cd "$(dirname "$0")/.." && pwd)
+exports="$HOME/.local/share/sabido/exports"
+backups="$HOME/.local/share/sabido/backups"
+rng="$repo/config/atom-rfc4287.rng"
+falhas=0
+ok() { echo "OK    $1"; }
+falha() { echo "FALHA $1"; falhas=$((falhas + 1)); }
+
+shopt -s nullglob
+atoms=("$exports"/*.atom)
+if [ ${#atoms[@]} = 0 ]; then
+  falha "nenhum Atom em $exports (peça na conversa: \"gera o Atom do <destino>\")"
+fi
+for a in "${atoms[@]}"; do
+  nome=$(basename "$a")
+  if ! erro=$(xmllint --noout --relaxng "$rng" "$a" 2>&1); then
+    falha "$nome não passa no esquema da RFC 4287"; echo "$erro" | head -3 | sed 's/^/    /'; continue
+  fi
+  python3 -I - "$a" <<'PY' && ok "$nome válido pela RFC 4287, ids únicos" || falha "$nome com id repetido ou fora de urn:uuid"
+import re, sys
+xml = open(sys.argv[1], encoding="utf-8").read()
+ids = re.findall(r"<id>([^<]+)</id>", xml)
+padrao = re.compile(r"^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+print(f"    {len(ids) - 1} entrada(s)")
+sys.exit(0 if ids and len(set(ids)) == len(ids) and all(padrao.match(i) for i in ids) else 1)
+PY
+done
+
+if [ -r "$exports/contribuicoes.json" ]; then
+  python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));print("    %d contribuição(ões)" % len(d["contribuicoes"]))' "$exports/contribuicoes.json" \
+    && ok "contribuicoes.json abre" || falha "contribuicoes.json inválido"
+else
+  falha "falta $exports/contribuicoes.json (peça na conversa: \"exporta o JSON das contribuições\")"
+fi
+if [ -r "$exports/fontes.opml" ]; then
+  xmllint --noout "$exports/fontes.opml" 2>/dev/null \
+    && ok "fontes.opml bem formado, $(grep -c 'xmlUrl=' "$exports/fontes.opml") fonte(s)" || falha "fontes.opml malformado"
+else
+  falha "falta $exports/fontes.opml (peça na conversa: \"exporta o OPML das fontes\")"
+fi
+
+ultimo=$(ls -1d "$backups"/*/ 2>/dev/null | sort | tail -1)
+ultimo="${ultimo%/}"
+if [ -z "$ultimo" ]; then
+  falha "nenhum backup em $backups (rode scripts/backup.sh)"
+elif [ ! -e "$ultimo/contagens.restaurado" ]; then
+  falha "o backup $(basename "$ultimo") ainda não foi restaurado (rode scripts/restore.sh)"
+elif [ -e "$ultimo/diferencas" ] || ! cmp -s "$ultimo/contagens" "$ultimo/contagens.restaurado"; then
+  falha "a restauração de $(basename "$ultimo") diferiu do backup"
+else
+  ok "restauração isolada de $(basename "$ultimo") igual ao backup"
+fi
+
+echo
+[ "$falhas" = 0 ] && echo "SAB-006: critério de pronto cumprido." || echo "SAB-006: $falhas falha(s)"
+exit "$falhas"

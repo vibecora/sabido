@@ -20,6 +20,7 @@ mais estrita. Este arquivo traz só o que o código não diz.
 | escopo, etapas SAB-xxx e critérios de pronto | `docs/proposta-v0.1.md` |
 | stack, versões e adaptações ao núcleo | `docs/decisoes/0001-nucleo-comum-e-fluxo-local.md` |
 | sabido-core: linguagem, banco, ferramentas | `docs/decisoes/0002-sabido-core.md` e `core/` |
+| exportação, backup e restauração | `docs/decisoes/0003-saida-e-recuperacao.md` |
 | ferramentas do MCP liberadas e bloqueadas | `config/miniflux-mcp-tools.json` (fonte única) |
 | comportamento da IA ao ler | `skills/sabido/SKILL.md` e `references/filters.md` |
 | fontes | `seeds/fontes.yaml` |
@@ -32,6 +33,8 @@ mais estrita. Este arquivo traz só o que o código não diz.
     scripts/mcp.sh    # MCP da comunidade por stdio (usado pelos clientes)
     scripts/core.sh   # sabido-core por stdio (usado pelos clientes)
     scripts/gerar-config-clientes   # regera os trechos de config dos clientes
+    scripts/backup.sh    # dumps dos dois bancos (pelo condutor)
+    scripts/restore.sh   # restaura no projeto isolado e compara (pelo condutor)
 
 Mudou `config/miniflux-mcp-tools.json` ou as ferramentas do `core/`? Rode
 `scripts/gerar-config-clientes`; o gate reprova se divergirem.

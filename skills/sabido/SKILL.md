@@ -20,6 +20,7 @@ A conversa é a interface de leitura. Economize a atenção do usuário e a jane
 | "anota que…" | `anotar` |
 | "separa isso pro amodiscos" | `selecionar` |
 | "o que eu comentei esta semana?" | `contribuicoes` |
+| "gera o Atom do amodiscos" | `exportar` (ATOM, JSON ou OPML, só na pasta local) |
 
 Fontes, categorias e descoberta continuam no servidor miniflux.
 
