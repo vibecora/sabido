@@ -1,0 +1,28 @@
+{
+  "_origem": "gerado de config/miniflux-mcp-tools.json; aplicar em ~/.claude/settings.json no SAB-002",
+  "permissions": {
+    "deny": [
+      "mcp__miniflux__create_api_key",
+      "mcp__miniflux__create_user",
+      "mcp__miniflux__delete_api_key",
+      "mcp__miniflux__delete_category",
+      "mcp__miniflux__delete_feed",
+      "mcp__miniflux__delete_user",
+      "mcp__miniflux__flush_history",
+      "mcp__miniflux__get_api_keys",
+      "mcp__miniflux__get_category_entry",
+      "mcp__miniflux__get_enclosure",
+      "mcp__miniflux__get_feed_entry",
+      "mcp__miniflux__get_feed_icon",
+      "mcp__miniflux__get_icon",
+      "mcp__miniflux__get_user_by_id",
+      "mcp__miniflux__get_user_by_username",
+      "mcp__miniflux__get_users",
+      "mcp__miniflux__mark_all_as_read",
+      "mcp__miniflux__mark_category_as_read",
+      "mcp__miniflux__mark_feed_as_read",
+      "mcp__miniflux__refresh_category",
+      "mcp__miniflux__save_entry"
+    ]
+  }
+}

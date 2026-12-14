@@ -1,0 +1,5 @@
+# Modelo de ~/.config/sabido/compose.env (fora do Git, permissão 600).
+# scripts/gerar-segredos cria o arquivo de verdade com senhas aleatórias.
+PG_PASSWORD=
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=

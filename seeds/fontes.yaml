@@ -1,0 +1,242 @@
+# Fontes do Sabido v0.1 (proposta revisada de 13/12/2026).
+# Nenhum endereço foi testado: o SAB-004 confirma cada um e preenche
+# feed_efetivo, resultado, ultimo_item e erro, inclusive dos que falharem.
+# Valores fechados: categoria, caminho e resultado (tests/invariantes.test.ts).
+
+categorias:
+  tecnologia: Tecnologia
+  musica-e-lancamentos: Música e lançamentos
+  vinil-e-industria: Vinil e indústria fonográfica
+
+fontes:
+  - n: 1
+    nome: "BR-Linux"
+    categoria: tecnologia
+    partida: "https://br-linux.org/feed/?q=node/feed"
+    caminho: opml
+    observacao: "Testar também /feed/ sem o parâmetro"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 2
+    nome: "Manual do Usuário"
+    categoria: tecnologia
+    partida: "https://manualdousuario.net/feed/"
+    caminho: opml
+    observacao: null
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 3
+    nome: "Órbita"
+    categoria: tecnologia
+    partida: "https://orbita.social.br/feed"
+    caminho: opml
+    observacao: null
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 4
+    nome: "interfaces.news"
+    categoria: tecnologia
+    partida: "https://interfaces.news/"
+    caminho: descoberta
+    observacao: "Se não houver feed, fica como pendência"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 5
+    nome: "Tecnoblog"
+    categoria: tecnologia
+    partida: "https://tecnoblog.net/feed/"
+    caminho: feed-direto
+    observacao: "Volume alto de notícias"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 6
+    nome: "TabNews"
+    categoria: tecnologia
+    partida: "https://www.tabnews.com.br/recentes/rss"
+    caminho: feed-direto
+    observacao: "Comunidade de desenvolvedores"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 7
+    nome: "Tenho Mais Discos Que Amigos!"
+    categoria: musica-e-lancamentos
+    partida: "https://www.tenhomaisdiscosqueamigos.com/feed/"
+    caminho: feed-direto
+    observacao: "Volume alto: principal teste de filtro de ruído"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 8
+    nome: "Scream & Yell"
+    categoria: musica-e-lancamentos
+    partida: "http://screamyell.com.br/site/feed/"
+    caminho: feed-direto
+    observacao: "Resenhas longas; conferir redirecionamento para https"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 9
+    nome: "Hits Perdidos"
+    categoria: musica-e-lancamentos
+    partida: "https://hitsperdidos.com/"
+    caminho: descoberta
+    observacao: "Cena independente"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 10
+    nome: "Noize"
+    categoria: musica-e-lancamentos
+    partida: "https://www.noize.com.br/"
+    caminho: descoberta
+    observacao: "Revista e clube de vinil"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 11
+    nome: "Música Instantânea"
+    categoria: musica-e-lancamentos
+    partida: "https://musicainstantanea.com.br/"
+    caminho: descoberta
+    observacao: "Lançamentos independentes"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 12
+    nome: "Monkeybuzz"
+    categoria: musica-e-lancamentos
+    partida: "https://monkeybuzz.com.br/"
+    caminho: descoberta
+    observacao: "Resenhas"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 13
+    nome: "DoSol"
+    categoria: musica-e-lancamentos
+    partida: "https://dosol.com.br/feed/"
+    caminho: feed-direto
+    observacao: "Música independente do Nordeste"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 14
+    nome: "Spotlight (newsletter do TMDQA!)"
+    categoria: musica-e-lancamentos
+    partida: "https://tmdqa.substack.com/feed"
+    caminho: feed-direto
+    observacao: "Curadoria semanal; testa newsletter como feed"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 15
+    nome: "Vinews"
+    categoria: vinil-e-industria
+    partida: "https://www.vinews.com.br/"
+    caminho: descoberta
+    observacao: "O mais próximo da futura vertical"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 16
+    nome: "Vinil Brasil"
+    categoria: vinil-e-industria
+    partida: "https://www.vinilbrasil.com.br/"
+    caminho: descoberta
+    observacao: "Fábrica e selo: fonte primária"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 17
+    nome: "Rocinante e Três Selos"
+    categoria: vinil-e-industria
+    partida: "https://rocinante.com.br/ e https://www.tresselosrocinante.com/"
+    caminho: descoberta
+    observacao: "Operações ligadas; testar os dois endereços"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 18
+    nome: "Polysom"
+    categoria: vinil-e-industria
+    partida: null  # endereço a localizar pela IA
+    caminho: descoberta
+    observacao: "Fábrica brasileira; testa descobrir a partir do nome"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 19
+    nome: "Blog da Bilesky Discos"
+    categoria: vinil-e-industria
+    partida: "https://blog.bileskydiscos.com.br/"
+    caminho: descoberta
+    observacao: "Pode estar parado desde 2025"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 20
+    nome: "discodevinil.blog"
+    categoria: vinil-e-industria
+    partida: "https://discodevinil.blog/"
+    caminho: descoberta
+    observacao: "Colecionismo e equipamento"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 21
+    nome: "The Vinyl Factory"
+    categoria: vinil-e-industria
+    partida: "https://www.thevinylfactory.com/"
+    caminho: descoberta
+    observacao: "Referência internacional, em inglês"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+  - n: 22
+    nome: "Google News, busca \"disco de vinil\""
+    categoria: vinil-e-industria
+    partida: "https://news.google.com/rss/search?q=disco+de+vinil&hl=pt-BR&gl=BR&ceid=BR:pt-419"
+    caminho: feed-direto
+    observacao: "Instrumento de descoberta de fontes, não fonte editorial"
+    resultado: nao-testado
+    feed_efetivo: null
+    ultimo_item: null
+    erro: null
+
+reserva:
+  - nome: "Rolling Stone Brasil"
+    motivo: "Generalista e de volume muito alto; o material traz dois endereços (rollingstone.com.br e rollingstone.uol.com.br). Entra na semana 2 se faltar cobertura de indústria"
+  - nome: "POPline"
+    motivo: "Pop e celebridades, fora do foco; o teste de ruído já é feito pelo TMDQA!"
+  - nome: "Discogs"
+    motivo: "Nenhum feed de notícias identificado; voltar a ele quando houver tempo de investigar"
+
+# O Lerama, diretório de blogs do Manual do Usuário, é ferramenta de
+# descoberta de novas fontes, não feed.

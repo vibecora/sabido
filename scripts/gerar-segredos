@@ -1,0 +1,19 @@
+#!/bin/sh
+# Cria ~/.config/sabido/compose.env com senhas aleatórias (SAB-000).
+# Roda uma vez, pelo condutor. Nunca sobrescreve: segredo existente fica.
+set -eu
+dir="$HOME/.config/sabido"
+arq="$dir/compose.env"
+umask 077
+mkdir -p "$dir"
+if [ -e "$arq" ]; then
+  echo "gerar-segredos: $arq já existe; nada foi alterado" >&2
+  exit 1
+fi
+senha() { head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32; }
+{
+  echo "PG_PASSWORD=$(senha)"
+  echo "ADMIN_USERNAME=admin"
+  echo "ADMIN_PASSWORD=$(senha)"
+} > "$arq"
+echo "gerar-segredos: $arq criado (permissão 600)"

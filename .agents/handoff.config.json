@@ -1,0 +1,105 @@
+{
+  "version": 3,
+  "platform": null,
+  "files": {
+    "handoff": ".agents/handoff.yaml",
+    "input": ".agents/handoff.input.yaml",
+    "performance": ".agents/performance.jsonl",
+    "friction": ".agents/friction.log",
+    "constraints": ".agents/constraints.yaml",
+    "roadmap": "docs/proposta-v0.1.md"
+  },
+  "git": {
+    "mainRef": "main"
+  },
+  "start": {
+    "externalSources": "auto",
+    "constraintsHistoryLimit": 50
+  },
+  "tasks": {
+    "enabled": true,
+    "revisionsEnabled": true,
+    "project": "sabido",
+    "ledger": "/home/rafa/Documents/Vibecora/repos/vibecora-agent-state.git",
+    "branch": "main",
+    "conductor": "@rafaspol",
+    "delegationRefs": [
+      "rafaspol:conversa-2026-09-22:entrada-delegada-ordem-livre"
+    ],
+    "thresholdPercent": 20,
+    "measurementCacheMinutes": 15,
+    "maxCheckpointBytes": 26214400,
+    "keyEnv": "VIBE_CORA_TASK_KEY",
+    "keyFile": null,
+    "cacheDir": null
+  },
+  "classify": {
+    "rules": [
+      {
+        "class": "state",
+        "match": [
+          ".agents/handoff.yaml",
+          ".agents/handoff.input.yaml",
+          ".agents/performance.jsonl",
+          ".agents/friction.log",
+          ".agents/constraints.yaml"
+        ]
+      },
+      {
+        "class": "general_docs",
+        "match": [
+          "docs/decisoes/**",
+          "README.md"
+        ]
+      },
+      {
+        "class": "product_docs",
+        "match": [
+          "docs/**",
+          "seeds/**"
+        ]
+      },
+      {
+        "class": "process",
+        "match": [
+          "scripts/juncao",
+          "scripts/vibecora-handoff",
+          "tests/**",
+          "AGENTS.md",
+          "CLAUDE.md",
+          ".agents/**",
+          ".gitignore"
+        ]
+      },
+      {
+        "class": "runtime",
+        "match": [
+          "compose.yaml",
+          "config/**",
+          "scripts/**",
+          "skills/**",
+          "package.json"
+        ]
+      },
+      {
+        "class": "general_docs",
+        "match": [
+          "*.md"
+        ]
+      }
+    ],
+    "unknownClass": "runtime",
+    "recordAlsoTouches": [
+      "product_docs"
+    ]
+  },
+  "audit": {
+    "releaseBaseUrl": null,
+    "releaseBaseUrlEnv": "HANDOFF_AUDIT_BASE_URL",
+    "quave": {
+      "envNameEnv": "QUAVEONE_ENV_NAME",
+      "envTokenEnv": "QUAVEONE_ENV_TOKEN",
+      "cliEnv": "QUAVEONE_CLI"
+    }
+  }
+}

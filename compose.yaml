@@ -1,0 +1,43 @@
+# Sabido v0.1 — Miniflux e PostgreSQL, só em 127.0.0.1 (ADR 0001).
+# Subir: docker compose --env-file ~/.config/sabido/compose.env up -d
+# Versões fixadas por digest; trocar exige registrar no ADR de versões.
+name: sabido
+
+services:
+  db:
+    image: postgres:17.12-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: miniflux
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?defina PG_PASSWORD em ~/.config/sabido/compose.env}
+      POSTGRES_DB: miniflux
+    volumes:
+      - sabido-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U miniflux"]
+      interval: 10s
+      retries: 5
+
+  miniflux:
+    image: miniflux/miniflux:2.3.6@sha256:80e9be0525e4aa9f73af94eeead7aa95bbbde719539ca0622ff9c344c6c7e4bf
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8097:8080"
+    environment:
+      DATABASE_URL: postgres://miniflux:${PG_PASSWORD}@db/miniflux?sslmode=disable
+      RUN_MIGRATIONS: "1"
+      CREATE_ADMIN: "1"
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?defina ADMIN_USERNAME em ~/.config/sabido/compose.env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?defina ADMIN_PASSWORD em ~/.config/sabido/compose.env}
+      POLLING_FREQUENCY: "30"
+      # O padrão arquiva lidos em 60 dias e não lidos em 180: apagaria o acervo.
+      CLEANUP_ARCHIVE_READ_DAYS: "-1"
+      CLEANUP_ARCHIVE_UNREAD_DAYS: "-1"
+      # Já é o padrão; fica escrito pra ninguém ligar sem querer.
+      FETCHER_ALLOW_PRIVATE_NETWORKS: "0"
+
+volumes:
+  sabido-pg:

@@ -1,0 +1,26 @@
+#!/bin/sh
+# Junção local (núcleo K6, ADR 0001): traz a main pro ramo candidato, roda o
+# gate no resultado e só então avança a main por fast-forward.
+# Integrar não publica: nada aqui sobe serviço nem toca o GitHub.
+set -eu
+ramo=$(git branch --show-current)
+case "$ramo" in
+  ""|main) echo "junção: rode a partir do ramo candidato, não da main" >&2; exit 1 ;;
+esac
+if [ -n "$(git status --porcelain)" ]; then
+  echo "junção: árvore suja; commite ou descarte antes" >&2; exit 1
+fi
+git fetch -q origin
+if git rev-parse -q --verify origin/main >/dev/null; then
+  git merge --no-edit origin/main
+fi
+bun run gate
+if [ -n "$(git status --porcelain)" ]; then
+  echo "junção: o gate alterou arquivos; gate só verifica (K5)" >&2; exit 1
+fi
+if git rev-parse -q --verify origin/main >/dev/null; then
+  git merge-base --is-ancestor origin/main HEAD
+fi
+git push origin HEAD:main
+git push origin "HEAD:$ramo"
+echo "junção: main avançada até $(git rev-parse --short HEAD)"

@@ -1,0 +1,9 @@
+# Segredos ficam em ~/.config/sabido/, nunca aqui (ADR 0001).
+.env
+.env.*
+*.env
+node_modules/
+exports/
+*.sql
+*.dump
+.agents/handoff.input.yaml

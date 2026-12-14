@@ -1,0 +1,92 @@
+# Travas: decisões que NÃO pertencem a nenhum retrato.
+#
+# O retrato é substituído inteiro a cada entrega. Uma decisão cara que more
+# dentro dele depende de alguém copiá-la para o próximo — e é assim que ela
+# desaparece num merge, junto com as tarefas de verdade.
+#
+# Aqui elas ficam fora do ciclo. Acrescentar é livre; REMOVER exige mover o id
+# para `retired` com o motivo. O `vibecora-handoff start` compara os ids daqui
+# com os que já existiram no histórico Git DESTE arquivo e bloqueia a abertura
+# quando um sumiu sem aposentadoria.
+#
+# COMMITE ESTE ARQUIVO. Enquanto ele não estiver no histórico, não há com o que
+# comparar e o detector fica inerte.
+#
+# O que entra: decisão medida que um agente futuro tentaria "consertar", peça
+# que parece morta e não está, dívida com dono e sem prazo.
+# O que NÃO entra: tarefa. Tarefa vive no `remaining` do retrato e morre quando
+# é feita.
+
+version: 1
+
+constraints:
+  - id: acervo-sem-arquivamento
+    resumo: >
+      CLEANUP_ARCHIVE_READ_DAYS e CLEANUP_ARCHIVE_UNREAD_DAYS ficam em -1.
+    porque: >
+      O padrão do Miniflux arquiva lidos em 60 dias e não lidos em 180, o que
+      apagaria o acervo do experimento (conferido em options.go). Parece
+      "limpeza esquecida"; não é.
+    fonte: "docs/proposta-v0.1.md, Decisões principais; ADR 0001"
+  - id: leitor-sem-admin
+    resumo: >
+      O MCP usa a chave da conta "leitor", sem administrador. A conta admin só
+      cria o leitor e não é usada por cliente de IA.
+    porque: >
+      O MCP expõe criar e apagar usuários e chaves; com a conta sem admin,
+      essas operações falham no próprio Miniflux, além do bloqueio no cliente.
+    fonte: "docs/proposta-v0.1.md, Ferramentas, estados e permissões"
+  - id: bloqueio-no-cliente-nao-na-skill
+    resumo: >
+      As ferramentas bloqueadas ficam negadas nos clientes (permissions.deny no
+      Claude Code; enabled_tools e disabled_tools no Codex), gerados de
+      config/miniflux-mcp-tools.json. Mexer só na skill não libera nem bloqueia.
+    porque: >
+      Instrução na skill não é barreira; permissão é. Ferramenta que a
+      proposta não classificou fica fora da lista de permitidas.
+    fonte: "ADR 0001; tests/invariantes.test.ts"
+  - id: so-127-0-0-1-e-digest
+    resumo: >
+      Serviços só em 127.0.0.1; imagens por versão e digest, nunca latest.
+    porque: >
+      v0.1 é local e pessoal. Trocar de versão é decisão registrada em ADR,
+      não efeito colateral de um pull.
+    fonte: "ADR 0001; tests/invariantes.test.ts"
+  - id: favorito-nao-e-selecao
+    resumo: >
+      Favorito (Miniflux) é guardar pra ler; seleção (sabido-core, com destino e
+      nota) é intenção de pauta pro /rafa ou o amodiscos. Não unificar.
+    porque: >
+      "Guardei" e "quero usar numa pauta" são perguntas diferentes do
+      experimento; a estrela como marcador de pauta foi rejeitada.
+    fonte: "docs/proposta-v0.1.md, Estados"
+  - id: sem-meta-de-quantidade
+    resumo: >
+      O experimento não tem meta de notas, seleções ou comentários; só
+      observa. Não há ritual de zerar não lidos.
+    porque: >
+      Meta de quantidade induz o comportamento que se quer observar.
+    fonte: "docs/proposta-v0.1.md, O experimento"
+  - id: conversas-nao-sao-guardadas
+    resumo: >
+      O banco sabido guarda itens, eventos e contribuições; o texto dos artigos
+      fica só no Miniflux e as conversas não são gravadas.
+    porque: >
+      Privacidade: o que se lê já passa pelos provedores dos modelos; não
+      acumular cópia local das conversas.
+    fonte: "docs/proposta-v0.1.md, Estados e Riscos"
+# Exemplo do formato:
+#   - id: polaridade-invertida        # slug kebab-case, único
+#     resumo: >                       # o que é, dito na polaridade correta
+#       O contraste invertido nesta tela é intencional.
+#     porque: >                       # por que NÃO é bug — é isto que faz a
+#       Foi medido contra a referência e escolhido assim   # trava sobreviver a
+#       mesmo assim.                                       # quem discordar dela
+#     fonte: "ADR 0007"               # onde verificar
+
+# Travas removidas de propósito. Mover para cá é o que distingue uma decisão de
+# um apagamento — e é o que o detector `constraint_dropped` procura.
+retired: []
+#   - id: polaridade-invertida
+#     motivo: "a referência mudou; a inversão deixou de fazer sentido"
+#     em: 2026-01-01

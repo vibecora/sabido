@@ -1,0 +1,8 @@
+{
+  "name": "sabido",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gate": "bun test"
+  }
+}

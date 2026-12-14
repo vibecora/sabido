@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head><title>Sabido — carga inicial por OPML</title></head>
+  <body>
+    <outline text="Tecnologia" title="Tecnologia">
+      <outline type="rss" text="BR-Linux" xmlUrl="https://br-linux.org/feed/?q=node/feed"/>
+      <outline type="rss" text="Manual do Usuário" xmlUrl="https://manualdousuario.net/feed/"/>
+      <outline type="rss" text="Órbita" xmlUrl="https://orbita.social.br/feed"/>
+    </outline>
+  </body>
+</opml>

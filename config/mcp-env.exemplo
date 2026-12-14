@@ -1,0 +1,4 @@
+# Modelo de ~/.config/sabido/mcp.env (fora do Git, permissão 600).
+# A chave é da conta "leitor", sem administrador (SAB-001).
+MINIFLUX_URL=http://127.0.0.1:8097
+MINIFLUX_API_KEY=
