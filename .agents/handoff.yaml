@@ -1,103 +1,92 @@
 # GERADO por `vibecora-handoff new`. NÃO edite à mão — edite o arquivo de
 # entrada e rode o comando de novo.
 version: 3
-run_id: sabido-005-sabido-core-2026-12-14-claude
-recorded_at: 2026-12-14T04:07:28Z
-branch: claude/sabido-005-sabido-core
-task_class: sabido-005-sabido-core
+run_id: sabido-005b-enums-2026-12-14-claude
+recorded_at: 2026-12-14T04:44:31Z
+branch: claude/sabido-005b-fechamento
+task_class: sabido-005b-enums
 operation: implement
 agent_runtime:
   agent: Claude Code
   model: claude-opus-5-5
   environment: local
 change_class:
-  - general_docs
-  - process
   - product_docs
-  - runtime
   - state
 delivery:
   task: >
-    sabido-core (entrega 0.1.1): MCP próprio em TypeScript no Bun com radar
-    compacto sem repetição, estados entregue, apresentado e aprofundado, notas e
-    seleções no banco sabido; listagens e estado do MCP da comunidade
-    bloqueados; skill nas ferramentas novas.
+    Vocabulários do sabido-core no padrão quave-enums: @quave/enum com tipos
+    locais, banco guardando a chave, migração do esquema e gate contra string
+    solta.
   completed:
     - >-
-      core/: nove ferramentas por stdio (radar, a_ler, apresentados, ler,
-      marcar, favoritar, anotar, selecionar, contribuicoes).
+      @quave/enum 1.0.0 com createEnum tipado em core/enums/criar.ts e
+      declaração em core/tipos/.
     - >-
-      Banco sabido no PostgreSQL do Compose, 127.0.0.1:15432, usuário sem
-      privilégio e sem acesso ao miniflux.
+      TipoEvento, TipoContribuicao e EstadoLeitura (value read/unread do
+      Miniflux), um por arquivo.
+    - Checks do SQL e z.enum das ferramentas derivados do enum.
     - >-
-      scripts/criar-banco-sabido, ligar-core, conferir-sab-005,
-      gerar-config-clientes e core.sh.
+      Tabela esquema; o servidor migrou o banco real da versão 1 para a 2 ao
+      iniciar.
     - >-
-      MCP da comunidade: get_entries, get_category_entries, get_feed_entries,
-      update_entry_status e toggle_starred bloqueados.
-    - Skill reescrita para as ferramentas do sabido-core.
-    - Listagem de 15 a 17 itens caiu de 58.381 para 10.766 bytes.
-    - >-
-      ADR 0002 registra a linguagem escolhida pelo condutor e três desvios para
-      revisão.
+      Gate roda tsc -p . (TypeScript 7.0.2) antes dos testes e reprova string
+      solta fora de core/enums.
+    - conferir-sab-005 confere a versão do esquema.
+    - Adendo ao ADR 0002.
 code:
-  state: local_commit
-  commit: 70f1231
+  state: merged_main
+  commit: 7d5c235
 release_intent: not_requested
 tests:
   ran:
+    - bun run gate (tsc e 44 testes)
+    - 'Mutações: string "unread" solta e enum com nome errado, ambas barradas'
     - >-
-      bun run gate (42 testes, com dois clientes MCP reais contra Miniflux
-      simulado)
-    - banco sabido contra PostgreSQL pelo PGlite, fora do repositório
-    - criar-banco-sabido e ligar-core com docker e claude simulados
-    - 'scripts/conferir-sab-005 na máquina real, rodado pelo condutor: tudo OK'
+      Migração 1 -> 2 e banco novo contra PostgreSQL pelo PGlite, fora do
+      repositório
     - >-
-      Conversa: radar duas vezes sem repetir, nota do Claude Code vista no
-      Codex, favoritar duas vezes deixou favoritado
+      scripts/conferir-sab-005 na máquina real, rodado pelo condutor: tudo OK,
+      esquema na versão 2
+    - >-
+      Conversa no Claude Code e no Codex: a nota de 14/12 aparece depois da
+      migração
   result: pass
 roadmap:
   status: not_applicable
-  reason: A proposta v0.1 é o escopo aprovado; os desvios estão no ADR 0002.
+  reason: Tarefa derivada aprovada no ledger; a proposta v0.1 não muda.
 decisions:
   - decision: >-
-      sabido-core em TypeScript no Bun, com @modelcontextprotocol/sdk 1.32.2 e
-      zod 4.6.7 em versão exata.
+      O banco guarda a chave do enum; só EstadoLeitura tem value, no formato do
+      Miniflux.
     rationale: >-
-      Escolha do condutor em 14/12/2026 entre as opções da decisão em aberto da
-      proposta.
+      Regra da skill quave-enums: value só quando um sistema externo dita o
+      formato.
   - decision: >-
-      PostgreSQL publica 127.0.0.1:15432 para o sabido-core rodar fora do
-      Docker.
-    rationale: >-
-      A proposta pede o banco sabido no mesmo PostgreSQL, exposto só em
-      127.0.0.1; a porta fora do padrão evita colisão.
+      TypeScript 7.0.2 e @types/bun 1.3.14 entram só para desenvolvimento, e o
+      gate passa a checar tipos.
+    rationale: Sem checagem de tipos, os enums tipados não barram nome errado.
 risks:
   - >-
-    O link da skill aponta para a pasta de trabalho: trocar de ramo nela muda a
-    skill que os clientes leem.
+    Janela do Claude Code ou do Codex aberta desde antes da migração roda o
+    servidor antigo e falha ao registrar até ser reaberta.
 assumptions: []
 remaining:
   - task: >-
-      Revisar os três desvios do ADR 0002 (destino livre, ficou_de_fora,
-      ha_mais).
+      SAB-006: exportar Atom, JSON e OPML; backup e restauração isolada (já
+      reivindicada por engano em 14/12).
     owner: '@rafaspol'
     status: ready
     blocking: false
-  - task: 'SAB-006: exportar Atom, JSON e OPML; backup e restauração isolada.'
+  - task: Revisar os três desvios do ADR 0002.
     owner: '@rafaspol'
     status: ready
-    blocking: false
-  - task: >-
-      Revisão de sexta: equilíbrio entre fontes no radar, leitura não pedida e
-      as três fontes sem itens recentes.
-    owner: '@rafaspol'
-    status: deferred
     blocking: false
 context:
-  - claim: Os critérios de pronto do SAB-005 foram cumpridos na máquina real.
+  - claim: >-
+      O banco sabido real está na versão 2 do esquema, com a nota de 14/12
+      preservada.
     basis: observed
     evidence: >-
-      Saída de scripts/conferir-sab-005 e capturas das conversas no Claude Code
-      e no Codex enviadas pelo condutor; favoritar repetido pelo Claude Code
-      devolveu mudou=false.
+      Saída de scripts/conferir-sab-005 e capturas do Claude Code e do Codex
+      enviadas pelo condutor em 14/12/2026.
