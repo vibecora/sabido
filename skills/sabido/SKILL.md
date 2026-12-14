@@ -1,6 +1,6 @@
 ---
 name: sabido
-description: Leitura, triagem e curadoria pessoal de feeds RSS e Atom pelo Sabido (Miniflux via MCP). Use quando o usuário perguntar o que chegou, o que ler, pedir para acompanhar um site, aprofundar, guardar, anotar ou separar algo para pauta.
+description: Leitura, triagem e curadoria pessoal de feeds RSS e Atom pelo Sabido (Miniflux via MCP). Use SEMPRE antes de qualquer ferramenta do servidor miniflux, e sempre que o usuário pedir notícias, novidades ou leituras, por exemplo "o que chegou de tecnologia?", "o que tem de novo pra mim?", "o que eu preciso ler?", "aprofunda o 2", "guarda esse", "acompanha este site", "anota que…" ou "separa isso pra pauta".
 ---
 
 # Sabido
