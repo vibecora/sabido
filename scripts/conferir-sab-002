@@ -9,6 +9,8 @@ falhas=0
 ok() { echo "OK    $1"; }
 falha() { echo "FALHA $1"; falhas=$((falhas + 1)); }
 
+id -nG | tr ' ' '\n' | grep -qx docker && ok "esta sessão tem o grupo docker" || falha "esta sessão não tem o grupo docker (saia e entre de novo na sessão do Linux)"
+
 python3 -I - "$repo/scripts/mcp.sh" "$repo/config/miniflux-mcp-tools.json" <<'PY' && ok "MCP responde por stdio com as 44 ferramentas da v0.8.0" || falha "MCP não respondeu com o inventário esperado"
 import json, subprocess, sys, select, time
 mcp, cfg = sys.argv[1], json.load(open(sys.argv[2]))

@@ -12,7 +12,15 @@ claude_settings="$HOME/.claude/settings.json"
 codex_config="$HOME/.codex/config.toml"
 
 [ -r "$HOME/.config/sabido/mcp.env" ] || { echo "ligar-clientes: falta ~/.config/sabido/mcp.env (SAB-001)" >&2; exit 1; }
-docker info >/dev/null 2>&1 || { echo "ligar-clientes: sem acesso ao Docker nesta sessão (grupo docker?)" >&2; exit 1; }
+if ! erro=$(docker info 2>&1 >/dev/null); then
+  echo "ligar-clientes: sem acesso ao Docker nesta sessão:" >&2
+  echo "$erro" | head -3 | sed 's/^/    /' >&2
+  if ! id -nG | tr ' ' '\n' | grep -qx docker; then
+    echo "    Esta sessão não tem o grupo docker. Saia da sessão do Linux e entre de novo" >&2
+    echo "    (os apps do Claude e do Codex também precisam do grupo pra iniciar o MCP)." >&2
+  fi
+  exit 1
+fi
 
 echo "1/4 baixando a imagem do MCP por digest"
 docker pull -q "$imagem" >/dev/null
