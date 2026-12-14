@@ -1,98 +1,103 @@
 # GERADO por `vibecora-handoff new`. NÃO edite à mão — edite o arquivo de
 # entrada e rode o comando de novo.
 version: 3
-run_id: sabido-004-acervo-2026-12-14-claude
-recorded_at: 2026-12-14T03:22:22Z
-branch: claude/sabido-004-acervo
-task_class: sabido-004-acervo
+run_id: sabido-005-sabido-core-2026-12-14-claude
+recorded_at: 2026-12-14T04:07:28Z
+branch: claude/sabido-005-sabido-core
+task_class: sabido-005-sabido-core
 operation: implement
 agent_runtime:
   agent: Claude Code
   model: claude-opus-5-5
   environment: local
 change_class:
+  - general_docs
   - process
   - product_docs
   - runtime
   - state
 delivery:
   task: >
-    Acervo inicial montado pela conversa: categorias de música e de vinil
-    criadas, as 19 fontes restantes investigadas pelo MCP e cada resultado
-    registrado em seeds/fontes.yaml, inclusive as que falharam.
+    sabido-core (entrega 0.1.1): MCP próprio em TypeScript no Bun com radar
+    compacto sem repetição, estados entregue, apresentado e aprofundado, notas e
+    seleções no banco sabido; listagens e estado do MCP da comunidade
+    bloqueados; skill nas ferramentas novas.
   completed:
     - >-
-      Categorias Música e lançamentos (4) e Vinil e indústria fonográfica (5)
-      criadas pelo MCP.
+      core/: nove ferramentas por stdio (radar, a_ler, apresentados, ler,
+      marcar, favoritar, anotar, selecionar, contribuicoes).
     - >-
-      7 feeds diretos assinados; descoberta achou feed em 10 de 13 páginas
-      iniciais.
+      Banco sabido no PostgreSQL do Compose, 127.0.0.1:15432, usuário sem
+      privilégio e sem acesso ao miniflux.
     - >-
-      20 fontes assinadas, 2 pendentes (Noize e The Vinyl Factory, sem feed
-      detectável); Três Selos pendente dentro da fonte 17.
+      scripts/criar-banco-sabido, ligar-core, conferir-sab-005,
+      gerar-config-clientes e core.sh.
     - >-
-      Polysom: endereço inferido (polysom.com.br), confirmado pelo discover;
-      marcado como inferência em fontes.yaml.
-    - seeds/fontes-validadas.opml exportado pela ferramenta export do MCP.
+      MCP da comunidade: get_entries, get_category_entries, get_feed_entries,
+      update_entry_status e toggle_starred bloqueados.
+    - Skill reescrita para as ferramentas do sabido-core.
+    - Listagem de 15 a 17 itens caiu de 58.381 para 10.766 bytes.
     - >-
-      Gate ganhou o teste que cruza o OPML validado com as fontes assinadas (23
-      testes).
-    - >-
-      scripts/inventario-fontes: lista fontes com total, último item e erro de
-      coleta, sem o texto dos artigos.
-    - Atritos anotados em docs/diario.md.
+      ADR 0002 registra a linguagem escolhida pelo condutor e três desvios para
+      revisão.
 code:
   state: local_commit
-  commit: 483bd47
+  commit: 70f1231
 release_intent: not_requested
 tests:
   ran:
-    - bun run gate (23 testes)
-    - scripts/inventario-fontes contra Miniflux simulado
-    - create_feed e discover reais pelo MCP nesta sessão
+    - >-
+      bun run gate (42 testes, com dois clientes MCP reais contra Miniflux
+      simulado)
+    - banco sabido contra PostgreSQL pelo PGlite, fora do repositório
+    - criar-banco-sabido e ligar-core com docker e claude simulados
+    - 'scripts/conferir-sab-005 na máquina real, rodado pelo condutor: tudo OK'
+    - >-
+      Conversa: radar duas vezes sem repetir, nota do Claude Code vista no
+      Codex, favoritar duas vezes deixou favoritado
   result: pass
 roadmap:
   status: not_applicable
-  reason: A proposta v0.1 é o escopo aprovado e não mudou.
+  reason: A proposta v0.1 é o escopo aprovado; os desvios estão no ADR 0002.
 decisions:
   - decision: >-
-      Data do último item preenchida só para 6 fontes; as outras ficam null até
-      o inventário rodar na máquina real.
+      sabido-core em TypeScript no Bun, com @modelcontextprotocol/sdk 1.32.2 e
+      zod 4.6.7 em versão exata.
     rationale: >-
-      Pelo MCP, cada consulta traz o artigo inteiro (5 a 8 mil tokens); o script
-      mede o mesmo sem o texto.
+      Escolha do condutor em 14/12/2026 entre as opções da decisão em aberto da
+      proposta.
   - decision: >-
-      Três Selos fica registrado como erro dentro da fonte 17, que está assinada
-      pela Rocinante.
+      PostgreSQL publica 127.0.0.1:15432 para o sabido-core rodar fora do
+      Docker.
     rationale: >-
-      Os dois endereços sugeridos pelo discover não são feed; não inventar
-      outro.
+      A proposta pede o banco sabido no mesmo PostgreSQL, exposto só em
+      127.0.0.1; a porta fora do padrão evita colisão.
 risks:
-  - O endereço da Polysom foi inferido; a busca não trouxe o site oficial.
+  - >-
+    O link da skill aponta para a pasta de trabalho: trocar de ramo nela muda a
+    skill que os clientes leem.
 assumptions: []
 remaining:
   - task: >-
-      Rodar scripts/inventario-fontes na máquina real e completar ultimo_item em
-      seeds/fontes.yaml.
+      Revisar os três desvios do ADR 0002 (destino livre, ficou_de_fora,
+      ha_mais).
+    owner: '@rafaspol'
+    status: ready
+    blocking: false
+  - task: 'SAB-006: exportar Atom, JSON e OPML; backup e restauração isolada.'
     owner: '@rafaspol'
     status: ready
     blocking: false
   - task: >-
-      SAB-005: sabido-core com visão compacta de fontes e itens, sem o texto dos
-      artigos.
-    owner: '@rafaspol'
-    status: ready
-    blocking: false
-  - task: >-
-      Revisão de sexta: leitura própria não pedida na skill e teto de itens
-      examinados por radar.
+      Revisão de sexta: equilíbrio entre fontes no radar, leitura não pedida e
+      as três fontes sem itens recentes.
     owner: '@rafaspol'
     status: deferred
     blocking: false
 context:
-  - claim: Há 20 feeds assinados em três categorias.
-    basis: verified
-    evidence: export pelo MCP em 14/12/2026, salvo em seeds/fontes-validadas.opml.
-  - claim: Noize e The Vinyl Factory não expõem feed detectável pela página inicial.
+  - claim: Os critérios de pronto do SAB-005 foram cumpridos na máquina real.
     basis: observed
-    evidence: discover pelo MCP devolveu resource not found em 14/12/2026.
+    evidence: >-
+      Saída de scripts/conferir-sab-005 e capturas das conversas no Claude Code
+      e no Codex enviadas pelo condutor; favoritar repetido pelo Claude Code
+      devolveu mudou=false.
