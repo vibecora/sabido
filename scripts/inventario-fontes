@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# SAB-004: uma linha por fonte assinada, sem o texto dos artigos: id,
+# categoria, título, feed efetivo, total de itens, data do item mais recente e
+# erro de coleta. Usa a chave do leitor pela API do Miniflux; só lê.
+set -euo pipefail
+url="http://127.0.0.1:8097"
+dir="$HOME/.config/sabido"
+[ -r "$dir/mcp.env" ] || { echo "inventario-fontes: falta $dir/mcp.env" >&2; exit 1; }
+tmp=$(mktemp -d); chmod 700 "$tmp"; trap 'rm -rf "$tmp"' EXIT
+# shellcheck disable=SC1091
+( . "$dir/mcp.env"; printf 'header = "X-Auth-Token: %s"\n' "$MINIFLUX_API_KEY" > "$tmp/auth.curl" )
+curl -sS -K "$tmp/auth.curl" "$url/v1/feeds" > "$tmp/feeds.json"
+python3 -I - "$tmp/feeds.json" <<'PY' | while IFS=$'\t' read -r id resto; do
+import json, sys
+for f in sorted(json.load(open(sys.argv[1])), key=lambda f: f["id"]):
+    limpo = lambda s: " ".join(str(s if s not in (None, "") else "-").split())
+    campos = [f["id"], f["category"]["title"], f["title"], f["feed_url"], f.get("parsing_error_count", 0), f.get("parsing_error_message")]
+    print("\t".join(limpo(c) for c in campos))
+PY
+  curl -sS -K "$tmp/auth.curl" "$url/v1/feeds/$id/entries?limit=1&order=published_at&direction=desc" > "$tmp/e.json"
+  python3 -I - "$tmp/e.json" "$id" "$resto" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+cat, titulo, feed, nerros, erro = sys.argv[3].split("\t")
+ultimo = d["entries"][0]["published_at"][:10] if d.get("entries") else "-"
+linha = f"{sys.argv[2]:>3} | {cat} | {titulo} | {feed} | {d.get('total', 0)} itens | último {ultimo}"
+if nerros != "0": linha += f" | ERRO ({nerros}): {erro}"
+print(linha)
+PY
+done

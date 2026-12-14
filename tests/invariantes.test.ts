@@ -185,6 +185,18 @@ describe("fontes", async () => {
     }
   });
 
+  test("o OPML validado traz exatamente os feeds das fontes assinadas", async () => {
+    const opml = await ler("seeds/fontes-validadas.opml");
+    const urls = [...opml.matchAll(/xmlUrl="([^"]+)"/g)]
+      .map((m) => m[1].replaceAll("&amp;", "&"))
+      .sort();
+    const assinadas = f.fontes
+      .filter((x: any) => x.resultado === "assinada")
+      .map((x: any) => x.feed_efetivo)
+      .sort();
+    expect(urls).toEqual(assinadas);
+  });
+
   test("o OPML inicial traz exatamente as fontes do caminho opml", async () => {
     const opml = await ler("seeds/inicial.opml");
     const urls = [...opml.matchAll(/xmlUrl="([^"]+)"/g)].map((m) => m[1]);

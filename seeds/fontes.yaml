@@ -1,6 +1,6 @@
 # Fontes do Sabido v0.1 (proposta revisada de 13/12/2026).
-# Nenhum endereço foi testado: o SAB-004 confirma cada um e preenche
-# feed_efetivo, resultado, ultimo_item e erro, inclusive dos que falharem.
+# SAB-004, 14/12/2026: cada fonte investigada pela conversa (Claude Code, MCP
+# miniflux). 20 assinadas, 2 pendentes; Três Selos pendente dentro da 17.
 # Valores fechados: categoria, caminho e resultado (tests/invariantes.test.ts).
 
 categorias:
@@ -15,9 +15,9 @@ fontes:
     partida: "https://br-linux.org/feed/?q=node/feed"
     caminho: opml
     observacao: "Testar também /feed/ sem o parâmetro"
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "https://br-linux.org/feed/?q=node/feed"
+    ultimo_item: "2026-11-15"
     erro: null
   - n: 2
     nome: "Manual do Usuário"
@@ -25,9 +25,9 @@ fontes:
     partida: "https://manualdousuario.net/feed/"
     caminho: opml
     observacao: null
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "https://manualdousuario.net/feed/"
+    ultimo_item: "2026-12-11"
     erro: null
   - n: 3
     nome: "Órbita"
@@ -35,9 +35,9 @@ fontes:
     partida: "https://orbita.social.br/feed"
     caminho: opml
     observacao: null
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "https://orbita.social.br/feed"
+    ultimo_item: "2026-12-12"
     erro: null
   - n: 4
     nome: "interfaces.news"
@@ -45,9 +45,9 @@ fontes:
     partida: "https://interfaces.news/"
     caminho: descoberta
     observacao: "Se não houver feed, fica como pendência"
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "https://interfaces.news/feed/"
+    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
     erro: null
   - n: 5
     nome: "Tecnoblog"
@@ -55,9 +55,9 @@ fontes:
     partida: "https://tecnoblog.net/feed/"
     caminho: feed-direto
     observacao: "Volume alto de notícias"
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "https://tecnoblog.net/feed/"
+    ultimo_item: "2026-12-11"
     erro: null
   - n: 6
     nome: "TabNews"
@@ -65,9 +65,9 @@ fontes:
     partida: "https://www.tabnews.com.br/recentes/rss"
     caminho: feed-direto
     observacao: "Comunidade de desenvolvedores"
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "https://www.tabnews.com.br/recentes/rss"
+    ultimo_item: "2026-12-14"
     erro: null
   - n: 7
     nome: "Tenho Mais Discos Que Amigos!"
@@ -75,9 +75,9 @@ fontes:
     partida: "https://www.tenhomaisdiscosqueamigos.com/feed/"
     caminho: feed-direto
     observacao: "Volume alto: principal teste de filtro de ruído"
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "https://www.tenhomaisdiscosqueamigos.com/feed/"
+    ultimo_item: "2026-12-12"
     erro: null
   - n: 8
     nome: "Scream & Yell"
@@ -85,9 +85,9 @@ fontes:
     partida: "http://screamyell.com.br/site/feed/"
     caminho: feed-direto
     observacao: "Resenhas longas; conferir redirecionamento para https"
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "http://screamyell.com.br/site/feed/"
+    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
     erro: null
   - n: 9
     nome: "Hits Perdidos"
@@ -95,9 +95,9 @@ fontes:
     partida: "https://hitsperdidos.com/"
     caminho: descoberta
     observacao: "Cena independente"
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "https://hitsperdidos.com/feed/"
+    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
     erro: null
   - n: 10
     nome: "Noize"
@@ -105,19 +105,19 @@ fontes:
     partida: "https://www.noize.com.br/"
     caminho: descoberta
     observacao: "Revista e clube de vinil"
-    resultado: nao-testado
+    resultado: pendente
     feed_efetivo: null
-    ultimo_item: null
-    erro: null
+    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
+    erro: "discover não achou feed em https://www.noize.com.br/ nem em https://noize.com.br/ (14/12/2026)"
   - n: 11
     nome: "Música Instantânea"
     categoria: musica-e-lancamentos
     partida: "https://musicainstantanea.com.br/"
     caminho: descoberta
     observacao: "Lançamentos independentes"
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "https://musicainstantanea.com.br/feed/"
+    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
     erro: null
   - n: 12
     nome: "Monkeybuzz"
@@ -125,9 +125,9 @@ fontes:
     partida: "https://monkeybuzz.com.br/"
     caminho: descoberta
     observacao: "Resenhas"
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "https://monkeybuzz.com.br/feed/"
+    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
     erro: null
   - n: 13
     nome: "DoSol"
@@ -135,9 +135,9 @@ fontes:
     partida: "https://dosol.com.br/feed/"
     caminho: feed-direto
     observacao: "Música independente do Nordeste"
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "https://dosol.com.br/feed/"
+    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
     erro: null
   - n: 14
     nome: "Spotlight (newsletter do TMDQA!)"
@@ -145,9 +145,9 @@ fontes:
     partida: "https://tmdqa.substack.com/feed"
     caminho: feed-direto
     observacao: "Curadoria semanal; testa newsletter como feed"
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "https://tmdqa.substack.com/feed"
+    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
     erro: null
   - n: 15
     nome: "Vinews"
@@ -155,9 +155,9 @@ fontes:
     partida: "https://www.vinews.com.br/"
     caminho: descoberta
     observacao: "O mais próximo da futura vertical"
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "https://www.vinews.com.br/feed.xml"
+    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
     erro: null
   - n: 16
     nome: "Vinil Brasil"
@@ -165,9 +165,9 @@ fontes:
     partida: "https://www.vinilbrasil.com.br/"
     caminho: descoberta
     observacao: "Fábrica e selo: fonte primária"
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "https://www.vinilbrasil.com.br/feed/"
+    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
     erro: null
   - n: 17
     nome: "Rocinante e Três Selos"
@@ -175,19 +175,19 @@ fontes:
     partida: "https://rocinante.com.br/ e https://www.tresselosrocinante.com/"
     caminho: descoberta
     observacao: "Operações ligadas; testar os dois endereços"
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
-    erro: null
+    resultado: assinada
+    feed_efetivo: "https://rocinante.com.br/feed/"
+    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
+    erro: "Três Selos fica pendente: index.rss e index.xml, achados pelo discover, não são feed válido (unable to detect feed format)"
   - n: 18
     nome: "Polysom"
     categoria: vinil-e-industria
-    partida: null  # endereço a localizar pela IA
+    partida: "https://www.polysom.com.br/"  # inferido pela IA: a busca não trouxe o site oficial; o discover confirmou
     caminho: descoberta
     observacao: "Fábrica brasileira; testa descobrir a partir do nome"
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "https://polysom.com.br/site/feed/"
+    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
     erro: null
   - n: 19
     nome: "Blog da Bilesky Discos"
@@ -195,9 +195,9 @@ fontes:
     partida: "https://blog.bileskydiscos.com.br/"
     caminho: descoberta
     observacao: "Pode estar parado desde 2025"
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "https://blog.bileskydiscos.com.br/feed/"
+    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
     erro: null
   - n: 20
     nome: "discodevinil.blog"
@@ -205,9 +205,9 @@ fontes:
     partida: "https://discodevinil.blog/"
     caminho: descoberta
     observacao: "Colecionismo e equipamento"
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "https://discodevinil.blog/feed/"
+    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
     erro: null
   - n: 21
     nome: "The Vinyl Factory"
@@ -215,19 +215,19 @@ fontes:
     partida: "https://www.thevinylfactory.com/"
     caminho: descoberta
     observacao: "Referência internacional, em inglês"
-    resultado: nao-testado
+    resultado: pendente
     feed_efetivo: null
-    ultimo_item: null
-    erro: null
+    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
+    erro: "discover não achou feed em https://www.thevinylfactory.com/ (14/12/2026)"
   - n: 22
     nome: "Google News, busca \"disco de vinil\""
     categoria: vinil-e-industria
     partida: "https://news.google.com/rss/search?q=disco+de+vinil&hl=pt-BR&gl=BR&ceid=BR:pt-419"
     caminho: feed-direto
     observacao: "Instrumento de descoberta de fontes, não fonte editorial"
-    resultado: nao-testado
-    feed_efetivo: null
-    ultimo_item: null
+    resultado: assinada
+    feed_efetivo: "https://news.google.com/rss/search?q=disco+de+vinil&hl=pt-BR&gl=BR&ceid=BR:pt-419"
+    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
     erro: null
 
 reserva:

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0" xmlns:miniflux="https://miniflux.app/opml">
+    <head>
+        <title>Miniflux</title>
+        <dateCreated>Mon, 14 Dec 2026 03:20:30 UTC</dateCreated>
+    </head>
+    <body>
+        <outline text="Música e lançamentos">
+            <outline title="DoSol" text="DoSol" xmlUrl="https://dosol.com.br/feed/" htmlUrl="https://dosol.com.br/" type="rss"></outline>
+            <outline title="Hits Perdidos" text="Hits Perdidos" xmlUrl="https://hitsperdidos.com/feed/" htmlUrl="https://hitsperdidos.com/" description="O melhor do mundo da música em um só lugar!" type="rss"></outline>
+            <outline title="Monkeybuzz" text="Monkeybuzz" xmlUrl="https://monkeybuzz.com.br/feed/" htmlUrl="https://monkeybuzz.com.br" type="rss"></outline>
+            <outline title="Música Instantânea" text="Música Instantânea" xmlUrl="https://musicainstantanea.com.br/feed/" htmlUrl="https://musicainstantanea.com.br/" description="Críticas, listas e lançamentos musicais" type="rss"></outline>
+            <outline title="SCREAM &amp; YELL" text="SCREAM &amp; YELL" xmlUrl="http://screamyell.com.br/site/feed/" htmlUrl="https://screamyell.com.br/site" description="Dezembro de 2026 - 26 anos de Jornalismo Independente" type="rss"></outline>
+            <outline title="Spotlight por TMDQA!" text="Spotlight por TMDQA!" xmlUrl="https://tmdqa.substack.com/feed" htmlUrl="https://tmdqa.substack.com" description="Novidades musicais, análise e resumo da semana no mundo do entretenimento com a curadoria do site Tenho Mais Discos Que Amigos!" type="rss"></outline>
+            <outline title="TMDQA!" text="TMDQA!" xmlUrl="https://www.tenhomaisdiscosqueamigos.com/feed/" htmlUrl="https://www.tenhomaisdiscosqueamigos.com/" description="Fundado em 2009, o TMDQA! é um dos principais portais de conteúdo sobre Música, Cultura e Entretenimento do Brasil." type="rss"></outline>
+        </outline>
+        <outline text="Tecnologia">
+            <outline title="BR-Linux" text="BR-Linux" xmlUrl="https://br-linux.org/feed/?q=node/feed" htmlUrl="https://br-linux.org/feed/?q=node/feed" type="rss"></outline>
+            <outline title="INTERFACES" text="INTERFACES" xmlUrl="https://interfaces.news/feed/" htmlUrl="https://interfaces.news/" description="newsletter de tecnologia" type="rss"></outline>
+            <outline title="Manual do Usuário" text="Manual do Usuário" xmlUrl="https://manualdousuario.net/feed/" htmlUrl="https://manualdousuario.net/feed/" type="rss"></outline>
+            <outline title="TabNews" text="TabNews" xmlUrl="https://www.tabnews.com.br/recentes/rss" htmlUrl="https://www.tabnews.com.br/recentes/rss" description="Conteúdos para quem trabalha com Programação e Tecnologia" type="rss"></outline>
+            <outline title="Tecnoblog" text="Tecnoblog" xmlUrl="https://tecnoblog.net/feed/" htmlUrl="https://tecnoblog.net/" description="tecnologia que interessa" type="rss"></outline>
+            <outline title="Órbita" text="Órbita" xmlUrl="https://orbita.social.br/feed" htmlUrl="https://orbita.social.br/feed" type="rss"></outline>
+        </outline>
+        <outline text="Vinil e indústria fonográfica">
+            <outline title="&#34;disco de vinil&#34; - Google Notícias" text="&#34;disco de vinil&#34; - Google Notícias" xmlUrl="https://news.google.com/rss/search?q=disco+de+vinil&amp;hl=pt-BR&amp;gl=BR&amp;ceid=BR:pt-419" htmlUrl="https://news.google.com/search?q=disco+de+vinil&amp;hl=pt-BR&amp;gl=BR&amp;ceid=BR:pt-419" description="Google Notícias" type="rss"></outline>
+            <outline title="Bilesky Discos" text="Bilesky Discos" xmlUrl="https://blog.bileskydiscos.com.br/feed/" htmlUrl="https://blog.bileskydiscos.com.br/" description="Conteúdo na Agulha" type="rss"></outline>
+            <outline title="DiscodeVinil.blog" text="DiscodeVinil.blog" xmlUrl="https://discodevinil.blog/feed/" htmlUrl="https://discodevinil.blog" description="Blog especializado em Discos de Vinil" type="rss"></outline>
+            <outline title="Polysom" text="Polysom" xmlUrl="https://polysom.com.br/site/feed/" htmlUrl="https://polysom.com.br/site" description="A Fantástica Fábrica de Vinil... e Cassete!" type="rss"></outline>
+            <outline title="Rocinante" text="Rocinante" xmlUrl="https://rocinante.com.br/feed/" htmlUrl="https://rocinante.com.br" description="Gravadora" type="rss"></outline>
+            <outline title="Vinews - Notícias sobre Música e Vinil" text="Vinews - Notícias sobre Música e Vinil" xmlUrl="https://www.vinews.com.br/feed.xml" htmlUrl="https://www.vinews.com.br" description="O melhor conteúdo sobre música, vinil, lançamentos, feiras e mercado fonográfico. Acompanhe as últimas notícias do mundo da música." type="rss"></outline>
+            <outline title="Vinil Brasil" text="Vinil Brasil" xmlUrl="https://www.vinilbrasil.com.br/feed/" htmlUrl="https://www.vinilbrasil.com.br" description="Vinil feito com Alma" type="rss"></outline>
+        </outline>
+    </body>
+</opml>
