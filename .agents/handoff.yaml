@@ -1,10 +1,10 @@
 # GERADO por `vibecora-handoff new`. NÃO edite à mão — edite o arquivo de
 # entrada e rode o comando de novo.
 version: 3
-run_id: sabido-005b-enums-2026-12-14-claude
-recorded_at: 2026-12-14T04:44:31Z
-branch: claude/sabido-005b-fechamento
-task_class: sabido-005b-enums
+run_id: sabido-006-saida-e-recuperacao-2026-12-14-claude
+recorded_at: 2026-12-14T11:38:20Z
+branch: claude/sabido-006-fechamento
+task_class: sabido-006-saida-e-recuperacao
 operation: implement
 agent_runtime:
   agent: Claude Code
@@ -15,78 +15,76 @@ change_class:
   - state
 delivery:
   task: >
-    Vocabulários do sabido-core no padrão quave-enums: @quave/enum com tipos
-    locais, banco guardando a chave, migração do esquema e gate contra string
-    solta.
+    Saída em formatos abertos e recuperação: ferramenta exportar (Atom das
+    seleções por destino, JSON das contribuições, OPML das fontes), backup dos
+    dois bancos e restauração num projeto Compose isolado.
   completed:
     - >-
-      @quave/enum 1.0.0 com createEnum tipado em core/enums/criar.ts e
-      declaração em core/tipos/.
+      exportar(formato, destino?) no sabido-core 0.1.2, com o enum
+      FormatoExportacao; arquivos em ~/.local/share/sabido/exports/ (700/600).
     - >-
-      TipoEvento, TipoContribuicao e EstadoLeitura (value read/unread do
-      Miniflux), um por arquivo.
-    - Checks do SQL e z.enum das ferramentas derivados do enum.
+      Atom pela biblioteca feed 6.0.0, ids urn:uuid estáveis; validado
+      localmente pelo esquema RELAX NG da RFC 4287 (config/atom-rfc4287.rng) com
+      xmllint.
+    - OPML vem do GET /v1/export do Miniflux.
     - >-
-      Tabela esquema; o servidor migrou o banco real da versão 1 para a 2 ao
-      iniciar.
+      contribuicoes passa a devolver o id; antes as seleções saíam no Atom com o
+      mesmo id.
     - >-
-      Gate roda tsc -p . (TypeScript 7.0.2) antes dos testes e reprova string
-      solta fora de core/enums.
-    - conferir-sab-005 confere a versão do esquema.
-    - Adendo ao ADR 0002.
+      scripts/backup.sh (pg_dump -Fc, contagens e SHA256SUMS),
+      scripts/restore.sh e compose.restauracao.yaml (projeto sabido-restauracao,
+      sem porta, volume próprio).
+    - scripts/conferir-sab-006, gate com 50 testes, skill e ADR 0003 (aceito).
 code:
-  state: merged_main
-  commit: 7d5c235
+  state: local_commit
+  commit: ad72be2
 release_intent: not_requested
 tests:
   ran:
-    - bun run gate (tsc e 44 testes)
-    - 'Mutações: string "unread" solta e enum com nome errado, ambas barradas'
     - >-
-      Migração 1 -> 2 e banco novo contra PostgreSQL pelo PGlite, fora do
-      repositório
+      bun run gate (tsc e 50 testes), inclusive Atom validado pelo xmllint e ids
+      únicos
+    - SQL das contagens contra PostgreSQL pelo PGlite, fora do repositório
     - >-
-      scripts/conferir-sab-005 na máquina real, rodado pelo condutor: tudo OK,
-      esquema na versão 2
+      backup.sh e restore.sh com docker simulado: caminho feliz, restauração
+      divergente e dump corrompido
     - >-
-      Conversa no Claude Code e no Codex: a nota de 14/12 aparece depois da
-      migração
+      Na máquina real, pelo condutor: ligar-core, exportações pela conversa,
+      backup.sh, restore.sh e conferir-sab-006, tudo OK
   result: pass
 roadmap:
   status: not_applicable
-  reason: Tarefa derivada aprovada no ledger; a proposta v0.1 não muda.
+  reason: Etapa SAB-006 da proposta v0.1, entregue no escopo previsto.
 decisions:
   - decision: >-
-      O banco guarda a chave do enum; só EstadoLeitura tem value, no formato do
-      Miniflux.
+      Validar o Atom localmente pelo esquema da RFC 4287, não pelo validador
+      on-line do W3C.
     rationale: >-
-      Regra da skill quave-enums: value só quando um sistema externo dita o
-      formato.
+      O validador on-line receberia o conteúdo das seleções; enviar algo para
+      fora da máquina é decisão do condutor.
   - decision: >-
-      TypeScript 7.0.2 e @types/bun 1.3.14 entram só para desenvolvimento, e o
-      gate passa a checar tipos.
-    rationale: Sem checagem de tipos, os enums tipados não barram nome errado.
+      A restauração roda num projeto Compose à parte e apaga só o volume dele ao
+      terminar.
+    rationale: Provar o backup sem nenhum risco ao volume sabido-pg.
 risks:
-  - >-
-    Janela do Claude Code ou do Codex aberta desde antes da migração roda o
-    servidor antigo e falha ao registrar até ser reaberta.
+  - Backups ficam só na própria máquina; perda do disco leva os backups junto.
 assumptions: []
 remaining:
-  - task: >-
-      SAB-006: exportar Atom, JSON e OPML; backup e restauração isolada (já
-      reivindicada por engano em 14/12).
+  - task: 'SAB-007: três semanas de uso com o diário.'
     owner: '@rafaspol'
     status: ready
     blocking: false
-  - task: Revisar os três desvios do ADR 0002.
+  - task: >-
+      Revisão de sexta: equilíbrio de fontes no radar, leitura não pedida, feeds
+      vazios ou parados.
     owner: '@rafaspol'
     status: ready
     blocking: false
 context:
   - claim: >-
-      O banco sabido real está na versão 2 do esquema, com a nota de 14/12
-      preservada.
+      Backup de 14/12/2026 restaurado no projeto isolado com contagens e hashes
+      iguais aos do banco no ar.
     basis: observed
     evidence: >-
-      Saída de scripts/conferir-sab-005 e capturas do Claude Code e do Codex
-      enviadas pelo condutor em 14/12/2026.
+      Saída de scripts/backup.sh, scripts/restore.sh e scripts/conferir-sab-006
+      enviada pelo condutor em 14/12/2026.
