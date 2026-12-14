@@ -28,7 +28,8 @@ mostrado, anotado ou separado para pauta, e o `toggle_starred` inverte o estado 
 4. **Esquema criado pelo próprio servidor** ao iniciar (`create table if not exists`), em SQL
    que roda igual no PostgreSQL e no SQLite. Os testes usam SQLite em memória pelo mesmo
    `Bun.SQL`; o caminho real é conferido por `scripts/conferir-sab-005`, contra o PostgreSQL e
-   o Miniflux de verdade. Datas ficam em texto ISO 8601 UTC e ids em texto.
+   o Miniflux de verdade. Datas ficam em texto ISO 8601 UTC. O item usa como id o número
+   do próprio Miniflux; eventos e contribuições têm id em texto (UUID).
 5. **Cliente de cada evento** vem do `clientInfo.name` que o cliente manda ao iniciar o MCP. É
    assim que uma nota feita no Claude Code aparece no Codex com a origem certa.
 6. **Texto limpo** por uma função curta, sem dependência: ela tira tags, scripts e estilos e
@@ -45,7 +46,7 @@ mostrado, anotado ou separado para pauta, e o `toggle_starred` inverte o estado 
 |---|---|---|
 | `selecionar(id, destino, nota?)` com destino rafa, amodiscos ou outro | Destino em texto livre, normalizado em minúsculas | "outro" não diz qual; o Atom do 0.1.2 sai por destino |
 | "Mostra o que ficou de fora" sem ferramenta própria | `radar(ficou_de_fora=true)`: itens entregues e não apresentados, ainda não lidos | O estado apresentado só tem uso se alguém consultar |
-| `radar` não diz quanto sobrou | Resposta traz `examinados`, `entregues` e `ha_mais` | A skill manda dizer quantos examinou, mostrou e deixou de fora |
+| `radar` não diz quanto sobrou | Resposta traz `nao_lidos_no_filtro`, `entregues_agora` e `ha_mais` | A skill manda dizer quantos recebeu, mostrou e deixou de fora |
 
 ## Consequências
 
