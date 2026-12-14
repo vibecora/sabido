@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# SAB-003: liga skills/sabido (fonte única) ao Claude Code e ao Codex por link
+# simbólico. Roda pelo condutor. Não sobrescreve nada que já exista lá.
+set -euo pipefail
+fonte=$(cd "$(dirname "$0")/../skills/sabido" && pwd)
+falhas=0
+for dir in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
+  alvo="$dir/sabido"
+  mkdir -p "$dir"
+  if [ -L "$alvo" ] && [ "$(readlink -f "$alvo")" = "$fonte" ]; then
+    echo "ok    $alvo já aponta pro repositório"
+  elif [ -e "$alvo" ] || [ -L "$alvo" ]; then
+    echo "pare  $alvo já existe e não aponta pro repositório; nada foi alterado" >&2
+    falhas=$((falhas + 1))
+  else
+    ln -s "$fonte" "$alvo"
+    echo "feito $alvo -> $fonte"
+  fi
+done
+[ "$falhas" = 0 ] && echo "Reabra o Claude Code e o Codex pra carregarem a skill."
+exit "$falhas"

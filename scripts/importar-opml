@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# SAB-003: importa um OPML (padrão: seeds/inicial.opml) pela API do Miniflux
+# com a chave do leitor, pede a primeira coleta e lista as fontes. O MCP da
+# comunidade não importa OPML. Roda pelo condutor; não imprime segredo.
+set -euo pipefail
+repo=$(cd "$(dirname "$0")/.." && pwd)
+opml=${1:-"$repo/seeds/inicial.opml"}
+url="http://127.0.0.1:8097"
+dir="$HOME/.config/sabido"
+[ -r "$dir/mcp.env" ] || { echo "importar-opml: falta $dir/mcp.env (SAB-001)" >&2; exit 1; }
+tmp=$(mktemp -d); chmod 700 "$tmp"; trap 'rm -rf "$tmp"' EXIT
+# shellcheck disable=SC1091
+( . "$dir/mcp.env"; printf 'header = "X-Auth-Token: %s"\n' "$MINIFLUX_API_KEY" > "$tmp/auth.curl" )
+
+codigo=$(curl -sS -o "$tmp/r" -w '%{http_code}' -K "$tmp/auth.curl" \
+  -H 'Content-Type: application/xml' --data-binary @"$opml" "$url/v1/import")
+[ "$codigo" = 201 ] || { echo "importar-opml: importação respondeu $codigo: $(head -c 300 "$tmp/r")" >&2; exit 1; }
+echo "importado: $(basename "$opml")"
+
+codigo=$(curl -sS -o /dev/null -w '%{http_code}' -K "$tmp/auth.curl" -X PUT "$url/v1/feeds/refresh")
+[ "$codigo" = 204 ] && echo "primeira coleta pedida" || echo "aviso: pedir coleta respondeu $codigo" >&2
+
+curl -sS -K "$tmp/auth.curl" "$url/v1/feeds" > "$tmp/feeds.json"
+python3 -I - "$tmp/feeds.json" <<'PY'
+import json, sys
+for f in json.load(open(sys.argv[1])):
+    print(f"  {f['id']:>3}  {f['category']['title']:<12} {f['title'][:40]:<40} {f['feed_url']}")
+PY
