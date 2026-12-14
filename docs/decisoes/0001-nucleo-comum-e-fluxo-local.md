@@ -1,7 +1,8 @@
 # ADR 0001 — Núcleo comum Vibecora, stack e versões do Sabido v0.1
 
-- **Estado:** proposto por Claude Code em 2026-12-13, na tarefa `sabido-000-preparacao`.
-  Aguarda o aceite do condutor (@rafaspol); até lá, nada aqui é autoaprovado.
+- **Estado:** aceito pelo condutor (@rafaspol) em 2026-12-13 ("Aceito, laboratório."), com o
+  regime de laboratório; proposto por Claude Code na tarefa `sabido-000-preparacao`. Este
+  registro transcreve o aceite; não é autoaprovação do agente.
 - **Pedido declarado:** @rafaspol, na conversa de 13/12/2026, com a proposta revisada anexa:
   "Vamos implementar o Sabido conforme as boas práticas e ferramentas Vibecora." A proposta
   está transcrita em `docs/proposta-v0.1.md`.
@@ -64,8 +65,9 @@ mudar `config/miniflux-mcp-tools.json` com motivo.
 - **A3 (suíte antes de trocar prompt).** A skill é prompt, mas não está em produção. Durante
   o experimento, o diário (`docs/diario.md`) e a revisão de sexta fazem esse papel. Antes de
   ir pra servidor, a skill ganha suíte.
-- **Regime ainda não declarado.** Proposta: laboratório. Fica desconhecido (K9) até o aceite,
-  e o repositório segue sem licença.
+- **Regime: laboratório**, declarado pelo condutor no aceite. O checklist próprio do regime vem
+  da tarefa `vibecora-regimes-de-produto-e-licenca`; enquanto ela não fechar, o repositório
+  segue sem licença.
 
 ## Consequências
 
