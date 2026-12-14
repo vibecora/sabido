@@ -1,10 +1,10 @@
 # GERADO por `vibecora-handoff new`. NÃO edite à mão — edite o arquivo de
 # entrada e rode o comando de novo.
 version: 3
-run_id: sabido-000-aceite-2026-12-13-claude
-recorded_at: 2026-12-14T01:24:55Z
-branch: claude/sabido-000-preparacao
-task_class: sabido-000-preparacao
+run_id: sabido-001-infraestrutura-2026-12-13-claude
+recorded_at: 2026-12-14T01:34:33Z
+branch: claude/sabido-001-infraestrutura
+task_class: sabido-001-infraestrutura
 operation: implement
 agent_runtime:
   agent: Claude Code
@@ -12,80 +12,68 @@ agent_runtime:
   environment: local
 change_class:
   - general_docs
+  - process
   - product_docs
+  - runtime
   - state
 delivery:
   task: >
-    Aceite do ADR 0001 (regime laboratório) registrado e SAB-000 fechado: o
-    repositório local do Sabido segue o dia 0 Vibecora com gate de invariantes.
+    Miniflux 2.3.6 e PostgreSQL 17.12 no ar só em 127.0.0.1, com a conta leitor
+    sem administrador e a chave de API do MCP em ~/.config/sabido/mcp.env.
   completed:
-    - Repositório bare repos/sabido.git e clone claude/sabido com origin local.
     - >-
-      compose.yaml com Miniflux 2.3.6 e PostgreSQL 17.12-alpine por digest, só
-      em 127.0.0.1, retenção -1.
+      scripts/criar-leitor: conta leitor sem admin e chave por POST /v1/users e
+      /v1/api-keys, segredos fora da linha de comando e da tela.
     - >-
-      scripts/mcp.sh com tssujt/miniflux-mcp v0.8.0 por digest; lista fechada de
-      23 permitidas e 21 bloqueadas em config/miniflux-mcp-tools.json, com
-      trechos do Claude Code e do Codex gerados dela.
+      scripts/conferir-sab-001: confere /v1/me, portas e persistência depois de
+      restart.
     - >-
-      Skill, filtros, 22 fontes e 3 em reserva em seeds/fontes.yaml, OPML
-      inicial.
-    - Gate bun test com 21 testes; sete mutações deliberadas reprovam.
-    - >-
-      ADR 0001 aceito pelo condutor em 13/12/2026, regime laboratório; travas em
-      .agents/constraints.yaml.
-    - Tarefas SAB-000 a SAB-007 aprovadas pelo condutor no ledger.
+      Condutor subiu os serviços e rodou os scripts em 13/12/2026;
+      conferir-sab-001 deu os quatro OK.
 code:
   state: local_commit
-  commit: a4e93e0
+  commit: 1c2865d
 release_intent: not_requested
 tests:
   ran:
-    - bun run gate
+    - bun run gate (22 testes)
     - >-
-      mutações: porta 0.0.0.0, retenção 60, latest, delete_feed liberada,
-      flush_history esquecida, skill sem removed, senha no compose
+      criar-leitor contra Miniflux simulado: chamadas certas, arquivos 600,
+      nenhum segredo impresso, segunda execução recusada
+    - conferir-sab-001 na máquina real, rodado pelo condutor
   result: pass
 roadmap:
   status: not_applicable
   reason: A proposta v0.1 é o escopo aprovado e não mudou.
 decisions:
   - decision: >-
-      Ferramentas não classificadas pela proposta (get_category_entry,
-      get_feed_entry, refresh_category) ficam bloqueadas.
-    rationale: A lista de permitidas é fechada; liberar exige mudar a config com motivo.
-  - decision: Codex usa enabled_tools e disabled_tools em mcp_servers.miniflux.
+      A chave do leitor é criada pela API (POST /v1/api-keys com o próprio
+      leitor), sem abrir a interface web.
+    rationale: A rota existe no Miniflux 2.3.6 e evita digitar e copiar segredo à mão.
+  - decision: >-
+      Comandos de Docker rodam no terminal do condutor, não no sandbox do
+      agente.
     rationale: >-
-      Opções conferidas na referência de configuração do Codex; ferramenta nova
-      fica de fora por padrão.
-risks:
-  - 'Docker não está instalado na máquina: SAB-001 depende do condutor instalar.'
+      O socket do Docker dá controle da máquina e fica fora do sandbox; o agente
+      confere pela saída dos scripts.
+risks: []
 assumptions: []
 remaining:
-  - task: Instalar Docker com Compose na máquina antes do SAB-001.
-    owner: '@rafaspol'
-    status: blocked
-    blocking: true
   - task: >-
-      Rodar scripts/checar-raiz.py fora do sandbox e commitar o registro do
-      Sabido na raiz (fontes.json, claude.yaml, AGENTS.md).
+      SAB-002: registrar o MCP no Codex e no Claude Code e aplicar as permissões
+      geradas; exige editar a configuração global dos clientes, que é do
+      condutor.
     owner: '@rafaspol'
     status: ready
     blocking: false
 context:
-  - claim: 'Docker não está instalado: não há binário docker nem /var/run/docker.sock.'
-    basis: verified
-    evidence: command -v docker e ls /var/run/docker.sock em 2026-12-13.
-  - claim: Os CLIs claude e codex não estão no PATH do shell do agente.
-    basis: observed
-    evidence: >-
-      command -v claude codex em 2026-12-13; podem estar instalados fora do
-      PATH.
   - claim: >-
-      As rotas POST /v1/users, GET /v1/me, POST /v1/import e POST /v1/api-keys
-      existem no Miniflux 2.3.6.
+      GET /v1/me com a chave do leitor mostra is_admin false; Miniflux só em
+      127.0.0.1:8097; PostgreSQL sem porta no host; dados sobrevivem a restart.
+    basis: observed
+    evidence: Saída de scripts/conferir-sab-001 enviada pelo condutor em 13/12/2026.
+  - claim: O sandbox do agente não alcança /var/run/docker.sock.
     basis: verified
-    evidence: internal/api/api.go na tag 2.3.6.
-  - claim: Os endereços de feed das 22 fontes não foram testados.
-    basis: unknown
-    evidence: Ficam para o SAB-004.
+    evidence: >-
+      docker info no sandbox: permission denied; socket aparece como
+      nobody:nogroup.
