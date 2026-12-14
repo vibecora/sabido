@@ -1,9 +1,9 @@
 # ADR 0002 — sabido-core: MCP próprio em TypeScript no Bun
 
-- **Estado:** a linguagem foi decidida pelo condutor (@rafaspol) em 2026-12-14, ao escolher
-  "TypeScript no Bun" entre as opções da decisão em aberto da proposta. As ferramentas, os
-  estados e as três tabelas seguem a proposta v0.1 aceita no ADR 0001. Os desvios abaixo foram
-  propostos por Claude Code na tarefa `sabido-005-sabido-core` e aguardam a revisão do condutor.
+- **Estado:** aceito pelo condutor (@rafaspol) em 2026-12-14 ("Aprova a 2."), com os três
+  desvios e o adendo da SAB-005b. A linguagem já tinha sido escolhida por ele no mesmo dia
+  ("TypeScript no Bun"). Proposto por Claude Code nas tarefas `sabido-005-sabido-core` e
+  `sabido-005b-enums`; este registro transcreve o aceite, não é autoaprovação do agente.
 - **Pedido declarado:** "Sim, siga", em 14/12/2026, depois do fechamento da SAB-004.
 
 ## Contexto
@@ -40,7 +40,7 @@ mostrado, anotado ou separado para pauta, e o `toggle_starred` inverte o estado 
    `get_entry` e o `fetch_original_content` continuam liberados, porque a proposta só manda
    bloquear as listagens e as de estado.
 
-## Desvios da proposta (para revisão)
+## Desvios da proposta
 
 | Proposta | Aqui | Motivo |
 |---|---|---|
