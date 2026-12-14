@@ -157,7 +157,7 @@ fontes:
     observacao: "O mais próximo da futura vertical"
     resultado: assinada
     feed_efetivo: "https://www.vinews.com.br/feed.xml"
-    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
+    ultimo_item: "2026-12-10"
     erro: null
   - n: 16
     nome: "Vinil Brasil"
@@ -167,8 +167,8 @@ fontes:
     observacao: "Fábrica e selo: fonte primária"
     resultado: assinada
     feed_efetivo: "https://www.vinilbrasil.com.br/feed/"
-    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
-    erro: null
+    ultimo_item: null
+    erro: "Feed válido, mas sem nenhum item na coleta de 14/12/2026"
   - n: 17
     nome: "Rocinante e Três Selos"
     categoria: vinil-e-industria
@@ -177,8 +177,8 @@ fontes:
     observacao: "Operações ligadas; testar os dois endereços"
     resultado: assinada
     feed_efetivo: "https://rocinante.com.br/feed/"
-    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
-    erro: "Três Selos fica pendente: index.rss e index.xml, achados pelo discover, não são feed válido (unable to detect feed format)"
+    ultimo_item: null
+    erro: "Rocinante: feed válido, mas sem nenhum item na coleta de 14/12/2026. Três Selos fica pendente: index.rss e index.xml, achados pelo discover, não são feed válido (unable to detect feed format)"
   - n: 18
     nome: "Polysom"
     categoria: vinil-e-industria
@@ -187,8 +187,8 @@ fontes:
     observacao: "Fábrica brasileira; testa descobrir a partir do nome"
     resultado: assinada
     feed_efetivo: "https://polysom.com.br/site/feed/"
-    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
-    erro: null
+    ultimo_item: "2018-03-02"
+    erro: "Feed parado: último item de 2018-03-02"
   - n: 19
     nome: "Blog da Bilesky Discos"
     categoria: vinil-e-industria
@@ -197,7 +197,7 @@ fontes:
     observacao: "Pode estar parado desde 2025"
     resultado: assinada
     feed_efetivo: "https://blog.bileskydiscos.com.br/feed/"
-    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
+    ultimo_item: "2025-10-18"
     erro: null
   - n: 20
     nome: "discodevinil.blog"
@@ -207,7 +207,7 @@ fontes:
     observacao: "Colecionismo e equipamento"
     resultado: assinada
     feed_efetivo: "https://discodevinil.blog/feed/"
-    ultimo_item: null  # a preencher pelo scripts/inventario-fontes
+    ultimo_item: "2026-12-13"
     erro: null
   - n: 21
     nome: "The Vinyl Factory"

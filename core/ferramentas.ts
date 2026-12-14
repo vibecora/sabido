@@ -328,7 +328,8 @@ export function criarServidor(mf: Miniflux, banco: Banco): McpServer {
       inputSchema: {
         tipo: z.enum(["nota", "selecao", "aprofundado"]).optional(),
         destino: z.string().min(1).max(40).optional(),
-        desde,
+        desde: z.string().regex(/^\d{4}-\d{2}-\d{2}/, "use AAAA-MM-DD").optional()
+          .describe("Só contribuições feitas a partir desta data (AAAA-MM-DD)"),
         item: z.number().int().positive().optional(),
         limite: z.number().int().min(1).max(100).default(30),
       },
