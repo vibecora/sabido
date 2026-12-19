@@ -81,3 +81,10 @@ mudar `config/miniflux-mcp-tools.json` com motivo.
   Miniflux em `latest`, `delete_feed` liberada, `flush_history` esquecida, skill sem a proibição
   de `removed`, senha escrita no compose) reprovam o gate, cada uma em pelo menos um teste.
 - `scripts/vibecora-handoff task list` lê o projeto `sabido` no ledger local.
+
+## Emenda de 19/12/2026 — CLI 0.7.0
+
+O item 4 da Decisão passa a valer com a **CLI 0.7.0**. O condutor pediu em 19/12/2026 pra
+começar a adoção pelo Sabido; os outros projetos seguem na 0.6.0 até o piloto fechar, e as
+duas versões leem o mesmo ledger. Pra voltar, troque a tag em `scripts/vibecora-handoff`.
+Tarefa `sabido-cli-0.7.0`.
