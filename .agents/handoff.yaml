@@ -1,73 +1,45 @@
 # GERADO por `vibecora-handoff new`. NÃO edite à mão — edite o arquivo de
 # entrada e rode o comando de novo.
 version: 3
-run_id: sabido-006-saida-e-recuperacao-2026-12-14-claude
-recorded_at: 2026-12-14T11:38:20Z
-branch: claude/sabido-006-fechamento
-task_class: sabido-006-saida-e-recuperacao
+run_id: sabido-cli-0.7.0-2026-12-19-claude
+recorded_at: 2026-12-19T12:40:52Z
+branch: claude/sabido-cli-0.7.0
+task_class: sabido-cli-0.7.0
 operation: implement
 agent_runtime:
   agent: Claude Code
   model: claude-opus-5-5
   environment: local
 change_class:
+  - general_docs
+  - process
   - product_docs
   - state
 delivery:
-  task: >
-    Saída em formatos abertos e recuperação: ferramenta exportar (Atom das
-    seleções por destino, JSON das contribuições, OPML das fontes), backup dos
-    dois bancos e restauração num projeto Compose isolado.
+  task: Sabido usa a CLI de handoff 0.7.0, como piloto da adoção.
   completed:
+    - scripts/vibecora-handoff fixa a tag v0.7.0.
+    - Emenda ao ADR 0001.
     - >-
-      exportar(formato, destino?) no sabido-core 0.1.2, com o enum
-      FormatoExportacao; arquivos em ~/.local/share/sabido/exports/ (700/600).
-    - >-
-      Atom pela biblioteca feed 6.0.0, ids urn:uuid estáveis; validado
-      localmente pelo esquema RELAX NG da RFC 4287 (config/atom-rfc4287.rng) com
-      xmllint.
-    - OPML vem do GET /v1/export do Miniflux.
-    - >-
-      contribuicoes passa a devolver o id; antes as seleções saíam no Atom com o
-      mesmo id.
-    - >-
-      scripts/backup.sh (pg_dump -Fc, contagens e SHA256SUMS),
-      scripts/restore.sh e compose.restauracao.yaml (projeto sabido-restauracao,
-      sem porta, volume próprio).
-    - scripts/conferir-sab-006, gate com 50 testes, skill e ADR 0003 (aceito).
+      SAB-007 registrada como impedimento CONDUCTOR: next deixa de oferecê-la a
+      um agente.
 code:
   state: local_commit
-  commit: ad72be2
+  commit: f3002f7
 release_intent: not_requested
 tests:
   ran:
-    - >-
-      bun run gate (tsc e 50 testes), inclusive Atom validado pelo xmllint e ids
-      únicos
-    - SQL das contagens contra PostgreSQL pelo PGlite, fora do repositório
-    - >-
-      backup.sh e restore.sh com docker simulado: caminho feliz, restauração
-      divergente e dump corrompido
-    - >-
-      Na máquina real, pelo condutor: ligar-core, exportações pela conversa,
-      backup.sh, restore.sh e conferir-sab-006, tudo OK
+    - bun run gate
   result: pass
 roadmap:
   status: not_applicable
-  reason: Etapa SAB-006 da proposta v0.1, entregue no escopo previsto.
+  reason: Ferramenta de processo; não muda o escopo da v0.1.
 decisions:
-  - decision: >-
-      Validar o Atom localmente pelo esquema da RFC 4287, não pelo validador
-      on-line do W3C.
+  - decision: Piloto no Sabido antes dos outros projetos.
     rationale: >-
-      O validador on-line receberia o conteúdo das seleções; enviar algo para
-      fora da máquina é decisão do condutor.
-  - decision: >-
-      A restauração roda num projeto Compose à parte e apaga só o volume dele ao
-      terminar.
-    rationale: Provar o backup sem nenhum risco ao volume sabido-pg.
-risks:
-  - Backups ficam só na própria máquina; perda do disco leva os backups junto.
+      Pedido do condutor em 19/12/2026; projeto pequeno e sem trabalho em
+      andamento.
+risks: []
 assumptions: []
 remaining:
   - task: 'SAB-007: três semanas de uso com o diário.'
@@ -81,10 +53,6 @@ remaining:
     status: ready
     blocking: false
 context:
-  - claim: >-
-      Backup de 14/12/2026 restaurado no projeto isolado com contagens e hashes
-      iguais aos do banco no ar.
+  - claim: A fila do Sabido foi lida e gravada pela 0.7.0 nesta sessão.
     basis: observed
-    evidence: >-
-      Saída de scripts/backup.sh, scripts/restore.sh e scripts/conferir-sab-006
-      enviada pelo condutor em 14/12/2026.
+    evidence: Eventos da tarefa sabido-cli-0.7.0 no ledger.
