@@ -122,7 +122,7 @@ describe("MCP da comunidade", async () => {
     expect(srv.command).toEndWith("/scripts/mcp.sh");
   });
 
-  test("o Codex liga o sabido-core com as nove ferramentas", async () => {
+  test("o Codex liga o sabido-core com as dez ferramentas", async () => {
     const toml = Bun.TOML.parse(await ler("config/codex-mcp.toml")) as any;
     const fonte = await ler("core/ferramentas.ts");
     const registradas = [...fonte.matchAll(/registerTool\(\s*"([a-z_]+)"/g)].map((m) => m[1]);
@@ -136,6 +136,18 @@ describe("MCP da comunidade", async () => {
     expect(sh).toMatch(/jwonder\/miniflux-mcp@sha256:[0-9a-f]{64}/);
     expect(sh).not.toContain(":latest");
     expect(sh).toContain('--env-file "$HOME/.config/sabido/mcp.env"');
+  });
+});
+
+describe("instalação em outra máquina (SAB-009)", () => {
+  test("nada do que se instala traz caminho de uma máquina; ligar-* põe a pasta do clone", async () => {
+    // scripts/vibecora-ledger é do fluxo de desenvolvimento, não da instalação.
+    const arquivos = (await $`git -C ${raiz} ls-files compose.yaml config core scripts seeds skills`.text())
+      .split("\n").filter((a) => a && a !== "scripts/vibecora-ledger");
+    expect(arquivos.length).toBeGreaterThan(30);
+    for (const a of arquivos) expect(await ler(a), a).not.toMatch(/\/home\/[a-z]/);
+    expect(await ler("config/codex-mcp.toml")).toContain('"__REPO__/scripts/core.sh"');
+    for (const s of ["ligar-clientes", "ligar-core"]) expect(await ler(`scripts/${s}`), s).toContain("__REPO__");
   });
 });
 

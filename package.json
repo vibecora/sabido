@@ -1,6 +1,8 @@
 {
   "name": "sabido",
   "private": true,
+  "description": "Nem tudo que é lido é sabido. Leitura de RSS e Atom pela conversa com o seu cliente de IA. Experimental.",
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "gate": "tsc -p . && bun test"

@@ -1,8 +1,9 @@
 # Trechos de ~/.codex/config.toml, gerados por scripts/gerar-config-clientes
 # (o gate confere). Lista de permitidas e de bloqueadas: ferramenta nova numa
-# versão futura fica de fora. Aplicados por scripts/ligar-core.
+# versão futura fica de fora. Aplicados por scripts/ligar-core, que troca
+# __REPO__ pela pasta deste clone.
 [mcp_servers.miniflux]
-command = "/home/rafa/Documents/Vibecora/claude/sabido/scripts/mcp.sh"
+command = "__REPO__/scripts/mcp.sh"
 enabled_tools = [
   "discover",
   "get_feeds",
@@ -53,7 +54,7 @@ disabled_tools = [
 ]
 
 [mcp_servers.sabido]
-command = "/home/rafa/Documents/Vibecora/claude/sabido/scripts/core.sh"
+command = "__REPO__/scripts/core.sh"
 enabled_tools = [
   "radar",
   "a_ler",

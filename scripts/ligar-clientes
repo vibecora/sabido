@@ -58,7 +58,7 @@ if grep -q '^\[mcp_servers\.miniflux\]' "$codex_config"; then
   echo "    Compare com config/codex-mcp.toml e ajuste à mão, se preciso."
 else
   cp -p "$codex_config" "$codex_config.bak-sabido-$carimbo"
-  { echo; sed "s|^command = .*|command = \"$mcp\"|" "$repo/config/codex-mcp.toml"; } >> "$codex_config"
+  { echo; python3 -I -c 'import sys;print(open(sys.argv[1]).read().replace("__REPO__",sys.argv[2]),end="")' "$repo/config/codex-mcp.toml" "$repo"; } >> "$codex_config"
   if ! python3 -I -c 'import sys,tomllib;tomllib.load(open(sys.argv[1],"rb"))' "$codex_config"; then
     cp -p "$codex_config.bak-sabido-$carimbo" "$codex_config"
     echo "ligar-clientes: config.toml ficaria inválido; restaurado o backup" >&2; exit 1

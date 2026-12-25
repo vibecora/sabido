@@ -19,14 +19,15 @@ perm = {
 lista = lambda xs: "[\n" + "".join(f'  "{x}",\n' for x in xs) + "]"
 toml = f"""# Trechos de ~/.codex/config.toml, gerados por scripts/gerar-config-clientes
 # (o gate confere). Lista de permitidas e de bloqueadas: ferramenta nova numa
-# versão futura fica de fora. Aplicados por scripts/ligar-core.
+# versão futura fica de fora. Aplicados por scripts/ligar-core, que troca
+# __REPO__ pela pasta deste clone.
 [mcp_servers.{srv}]
-command = "{repo}/scripts/mcp.sh"
+command = "__REPO__/scripts/mcp.sh"
 enabled_tools = {lista(cfg["allowed"])}
 disabled_tools = {lista(sorted(cfg["blocked"]))}
 
 [mcp_servers.sabido]
-command = "{repo}/scripts/core.sh"
+command = "__REPO__/scripts/core.sh"
 enabled_tools = {lista(core)}
 """
 (repo / "config/codex-mcp.toml").write_text(toml)

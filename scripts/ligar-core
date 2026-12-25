@@ -48,11 +48,11 @@ echo "4/4 atualizando no Codex o miniflux e acrescentando o sabido"
 mkdir -p "$(dirname "$codex_config")"
 touch "$codex_config"
 cp -p "$codex_config" "$codex_config.bak-sabido-$carimbo"
-if ! python3 -I - "$codex_config" "$repo/config/codex-mcp.toml" <<'PY'
+if ! python3 -I - "$codex_config" "$repo/config/codex-mcp.toml" "$repo" <<'PY'
 import re, sys, tomllib
 alvo, fonte = sys.argv[1], sys.argv[2]
 texto = open(alvo).read()
-gerado = open(fonte).read()
+gerado = open(fonte).read().replace("__REPO__", sys.argv[3])
 def secao(nome, s):
     m = re.search(rf"(?ms)^\[mcp_servers\.{nome}\]\n.*?(?=^\[|\Z)", s)
     return m
