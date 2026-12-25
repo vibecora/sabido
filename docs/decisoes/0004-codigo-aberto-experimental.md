@@ -1,10 +1,12 @@
 # ADR 0004 — Código aberto sob Apache 2.0, como projeto experimental
 
-- **Estado:** a licença, o aviso de projeto experimental e o preparo local foram decididos pelo
-  condutor (@rafaspol) em 2026-12-25: "Pode preparar. Explicite que é ainda um projeto
-  experimental. Pode adotar a Apache 2.0." Os itens 3 a 5 são proposta do Claude Code na tarefa
-  `sabido-009-preparo-publico`. **Criar o repositório no GitHub e enviar o código depende de
-  outra autorização.**
+- **Estado:** aceito pelo condutor (@rafaspol) em 2026-12-25 ("ADR aprovada"); proposto por
+  Claude Code na tarefa `sabido-009-preparo-publico`. Este registro transcreve o aceite; não é
+  autoaprovação do agente.
+- **Pedido declarado:** "Pode preparar. Explicite que é ainda um projeto experimental. Pode
+  adotar a Apache 2.0.", em 25/12/2026.
+- **Publicação:** autorizada no mesmo dia ("Pode publicar"). A `main` foi enviada a
+  `github.com/vibecora/sabido` no commit `2371cf0`.
 
 ## Contexto
 
