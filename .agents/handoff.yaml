@@ -1,14 +1,14 @@
 # GERADO por `vibecora-handoff new`. NÃO edite à mão — edite o arquivo de
 # entrada e rode o comando de novo.
 version: 3
-run_id: sabido-cli-0.7.0-2026-12-19-claude
-recorded_at: 2026-12-19T12:40:52Z
-branch: claude/sabido-cli-0.7.0
-task_class: sabido-cli-0.7.0
+run_id: sabido-cli-0.7.1-2026-12-25-claude
+recorded_at: 2026-12-25T05:06:56Z
+branch: claude/sabido-cli-0.7.1
+task_class: sabido-cli-0.7.1
 operation: implement
 agent_runtime:
   agent: Claude Code
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   environment: local
 change_class:
   - general_docs
@@ -16,16 +16,13 @@ change_class:
   - product_docs
   - state
 delivery:
-  task: Sabido usa a CLI de handoff 0.7.0, como piloto da adoção.
+  task: Sabido usa a CLI de handoff 0.7.1.
   completed:
-    - scripts/vibecora-handoff fixa a tag v0.7.0.
+    - scripts/vibecora-handoff fixa a tag v0.7.1.
     - Emenda ao ADR 0001.
-    - >-
-      SAB-007 registrada como impedimento CONDUCTOR: next deixa de oferecê-la a
-      um agente.
 code:
   state: local_commit
-  commit: f3002f7
+  commit: a6704f7
 release_intent: not_requested
 tests:
   ran:
@@ -33,12 +30,10 @@ tests:
   result: pass
 roadmap:
   status: not_applicable
-  reason: Ferramenta de processo; não muda o escopo da v0.1.
+  reason: Ferramenta de processo; não muda o produto.
 decisions:
-  - decision: Piloto no Sabido antes dos outros projetos.
-    rationale: >-
-      Pedido do condutor em 19/12/2026; projeto pequeno e sem trabalho em
-      andamento.
+  - decision: Atualizar os seis projetos para a 0.7.1, com piloto no Sabido.
+    rationale: Pedido do condutor em 25/12/2026.
 risks: []
 assumptions: []
 remaining:
@@ -53,6 +48,6 @@ remaining:
     status: ready
     blocking: false
 context:
-  - claim: A fila do Sabido foi lida e gravada pela 0.7.0 nesta sessão.
+  - claim: A 0.7.1 leu e gravou a fila deste projeto nesta sessão.
     basis: observed
-    evidence: Eventos da tarefa sabido-cli-0.7.0 no ledger.
+    evidence: Eventos da tarefa sabido-cli-0.7.1 no ledger.
