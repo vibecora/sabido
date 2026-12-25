@@ -63,7 +63,7 @@
         "class": "process",
         "match": [
           "scripts/juncao",
-          "scripts/vibecora-handoff",
+          "scripts/vibecora-ledger",
           "tests/**",
           "AGENTS.md",
           "CLAUDE.md",
