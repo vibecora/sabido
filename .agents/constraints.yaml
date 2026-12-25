@@ -1,21 +1,13 @@
-# Travas: decisões que NÃO pertencem a nenhum retrato.
+# Travas: decisões que valem além de uma tarefa.
 #
-# O retrato é substituído inteiro a cada entrega. Uma decisão cara que more
-# dentro dele depende de alguém copiá-la para o próximo — e é assim que ela
-# desaparece num merge, junto com as tarefas de verdade.
+# A tarefa encerra e a nota dela sai de vista. Uma decisão cara que more só ali some
+# junto. Acrescentar é livre; REMOVER exige mover o id para `retired` com o motivo:
+# o `start` compara os ids daqui com os que já existiram no histórico Git DESTE
+# arquivo e bloqueia a abertura quando um sumiu sem aposentadoria.
 #
-# Aqui elas ficam fora do ciclo. Acrescentar é livre; REMOVER exige mover o id
-# para `retired` com o motivo. O `vibecora-handoff start` compara os ids daqui
-# com os que já existiram no histórico Git DESTE arquivo e bloqueia a abertura
-# quando um sumiu sem aposentadoria.
-#
-# COMMITE ESTE ARQUIVO. Enquanto ele não estiver no histórico, não há com o que
-# comparar e o detector fica inerte.
-#
-# O que entra: decisão medida que um agente futuro tentaria "consertar", peça
-# que parece morta e não está, dívida com dono e sem prazo.
-# O que NÃO entra: tarefa. Tarefa vive no `remaining` do retrato e morre quando
-# é feita.
+# O que entra: decisão medida que um agente futuro tentaria "consertar", peça que
+# parece morta e não está, dívida com dono e sem prazo.
+# O que NÃO entra: tarefa. Tarefa vive na fila.
 
 version: 1
 

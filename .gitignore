@@ -6,4 +6,3 @@ node_modules/
 exports/
 *.sql
 *.dump
-.agents/handoff.input.yaml

@@ -94,3 +94,11 @@ Tarefa `sabido-cli-0.7.0`.
 O item 4 da Decisão passa a valer com a **CLI 0.7.1**, que corrige três defeitos da 0.7.0. O
 condutor pediu em 25/12/2026, com piloto no Sabido. As duas versões leem o mesmo ledger; pra
 voltar, troque a tag em `scripts/vibecora-handoff`. Tarefa `sabido-cli-0.7.1`.
+
+## Emenda de 25/12/2026 — vibecora-ledger 0.8.1, sem retrato
+
+A ferramenta passou a se chamar **vibecora-ledger**; o item 4 da Decisão passa a valer com a
+**0.8.1**, por `scripts/vibecora-ledger`. A passagem entre agentes mora na tarefa, no ledger:
+`.agents/handoff.yaml` e `.agents/performance.jsonl` saem, e o passado deles fica no Git. O
+condutor aprovou o plano em 25/12/2026, com piloto aqui. A 0.7.1 lê o mesmo ledger; pra voltar,
+reverta o commit. Tarefa `sabido-cli-0.8.0`.

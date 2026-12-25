@@ -2,9 +2,7 @@
   "version": 3,
   "platform": null,
   "files": {
-    "handoff": ".agents/handoff.yaml",
-    "input": ".agents/handoff.input.yaml",
-    "performance": ".agents/performance.jsonl",
+    "handoff": null,
     "friction": ".agents/friction.log",
     "constraints": ".agents/constraints.yaml",
     "roadmap": "docs/proposta-v0.1.md"
@@ -38,9 +36,6 @@
       {
         "class": "state",
         "match": [
-          ".agents/handoff.yaml",
-          ".agents/handoff.input.yaml",
-          ".agents/performance.jsonl",
           ".agents/friction.log",
           ".agents/constraints.yaml"
         ]
@@ -88,10 +83,7 @@
         ]
       }
     ],
-    "unknownClass": "runtime",
-    "recordAlsoTouches": [
-      "product_docs"
-    ]
+    "unknownClass": "runtime"
   },
   "audit": {
     "releaseBaseUrl": null,
