@@ -88,3 +88,9 @@ O item 4 da Decisão passa a valer com a **CLI 0.7.0**. O condutor pediu em 19/1
 começar a adoção pelo Sabido; os outros projetos seguem na 0.6.0 até o piloto fechar, e as
 duas versões leem o mesmo ledger. Pra voltar, troque a tag em `scripts/vibecora-handoff`.
 Tarefa `sabido-cli-0.7.0`.
+
+## Emenda de 25/12/2026 — CLI 0.7.1
+
+O item 4 da Decisão passa a valer com a **CLI 0.7.1**, que corrige três defeitos da 0.7.0. O
+condutor pediu em 25/12/2026, com piloto no Sabido. As duas versões leem o mesmo ledger; pra
+voltar, troque a tag em `scripts/vibecora-handoff`. Tarefa `sabido-cli-0.7.1`.
