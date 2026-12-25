@@ -1,3 +1,3 @@
 #!/bin/sh
 # CLI do ledger na versão do núcleo (ADR 0001), a mesma dos outros projetos.
-exec npx --yes --package=git+file:///home/rafa/Documents/Vibecora/repos/vibecora-agent-handoff.git#v0.8.1 vibecora-ledger "$@"
+exec npx --yes --package=git+file:///home/rafa/Documents/Vibecora/repos/vibecora-agent-handoff.git#v0.8.2 vibecora-ledger "$@"
